@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballroom — site (piste A, claire)</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F2}
+a{color:#2B3FD6}a:hover{color:#1D2BA3}
+button{cursor:pointer;font-family:Inter,system-ui,sans-serif}
+input,textarea,select{font-family:Inter,system-ui,sans-serif}
+</style>
+<style>.bk{position:fixed;right:16px;bottom:16px;z-index:50;padding:8px 14px;border-radius:18px;background:rgba(0,0,0,.72);color:#fff;font:600 13px Inter,system-ui,sans-serif;text-decoration:none}</style>
+</head>
+<body>
+<div id="root"></div><a class="bk" href="index.html">← Toutes les maquettes</a>
+<template id="tpl">
+
+<div style="min-height: 1700px; background: #F6F5F2; font-family: Inter, system-ui, sans-serif; color: #15171F">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #E7E5EE">
+  <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+    <button onClick="{{ goCal }}" style="border: 0; background: transparent; padding: 0; font: 400 34px/1 'Instrument Serif', Georgia, serif; color: #15171F">Ballroom</button>
+    <nav aria-label="Navigation principale" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 360px">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
+        <button onClick="{{ n.go }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: {{ n.bg }}; color: {{ n.fg }}; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px">{{ n.label }}<sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #2B3FD6; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ n.badge }}</span></sc-if></button>
+      </sc-for>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <div style="display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 22px; background: #EFEEF4">
+        <span style="font-size: 11px; font-weight: 600; color: #5B6070; padding: 0 8px">Démo</span>
+        <button onClick="{{ asMember }}" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 0; background: {{ demoM.bg }}; color: {{ demoM.fg }}; font-size: 12px; font-weight: 600">Membre</button>
+        <button onClick="{{ asGuest }}" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 0; background: {{ demoG.bg }}; color: {{ demoG.fg }}; font-size: 12px; font-weight: 600">Visiteur</button>
+      </div>
+      <button onClick="{{ goSignal }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #2B3FD6; background: #FFFFFF; color: #2B3FD6; font-size: 14px; font-weight: 600">Signaler un bal</button>
+      <sc-if value="{{ isMember }}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{ goMes }}" aria-label="Mes bals" style="width: 44px; height: 44px; border-radius: 22px; border: 0; padding: 0; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 700; overflow: hidden; display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="" style="width: 44px; height: 44px; object-fit: cover"></sc-if>
+          <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><span>AM</span></sc-if>
+        </button>
+      </sc-if>
+      <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ login }}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600">Créer un compte</button>
+      </sc-if>
+    </div>
+  </div>
+</header>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 72px; box-sizing: border-box">
+
+<!-- ============ CALENDRIER ============ -->
+<sc-if value="{{ vCal }}" hint-placeholder-val="{{ true }}">
+  <section style="display: flex; flex-direction: column; gap: 18px; margin-bottom: 28px">
+    <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ true }}">
+      <h1 style="margin: 0; font: 400 clamp(40px, 6vw, 64px)/1.02 'Instrument Serif', Georgia, serif; letter-spacing: -0.01em">Tous les bals, <em style="color: #2B3FD6">au même endroit.</em></h1>
+      <p style="margin: 0; font-size: 17px; color: #5B6070; max-width: 640px">Paris et toute la France. Gratuit, consultable sans compte. Avec un compte, tu vois où va ton cercle et tu tiens ton carnet de bal.</p>
+    </sc-if>
+    <sc-if value="{{ isMember }}" hint-placeholder-val="{{ false }}">
+      <h1 style="margin: 0; font: 400 clamp(40px, 5vw, 56px)/1.05 'Instrument Serif', Georgia, serif">Calendrier</h1>
+    </sc-if>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+      <label style="flex: 1 1 320px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; background: #FFFFFF; border: 1px solid #D9D7E3; border-radius: 24px; color: #5B6070">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+        <input type="search" placeholder="Un bal, une organisation, un lieu, une ville" aria-label="Rechercher" style="border: 0; outline: 0; flex: 1; min-width: 0; font-size: 15px; background: transparent; color: #15171F">
+      </label>
+      <div style="display: flex; padding: 4px; border-radius: 24px; background: #FFFFFF; border: 1px solid #D9D7E3">
+        <sc-for list="{{ zones }}" as="z" hint-placeholder-count="2">
+          <button onClick="{{ z.pick }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: {{ z.bg }}; color: {{ z.fg }}; font-size: 13px; font-weight: 600">{{ z.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ types }}" as="t" hint-placeholder-count="5">
+        <button onClick="{{ t.pick }}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid {{ t.bd }}; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 13px; font-weight: 600">{{ t.label }}</button>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+    <div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+        <sc-if value="{{ g.has }}" hint-placeholder-val="{{ true }}">
+          <section style="display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; font: 400 30px/1.1 'Instrument Serif', Georgia, serif">{{ g.title }}</h2>
+            <sc-for list="{{ g.items }}" as="b" hint-placeholder-count="2">
+              <article style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 16px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center">
+                <button onClick="{{ b.open }}" style="flex: 999 1 380px; min-width: 0; display: flex; gap: 16px; align-items: center; border: 0; background: transparent; padding: 0; text-align: left; color: #15171F">
+                  <span style="width: 64px; flex: none; text-align: center; display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-radius: 14px; background: #F1F2FD">
+                    <span style="font-size: 11px; font-weight: 700; color: #2B3FD6">{{ b.day }}</span>
+                    <span style="font: 400 36px/1 'Instrument Serif', Georgia, serif">{{ b.num }}</span>
+                    <span style="font-size: 11px; color: #5B6070">{{ b.mon }}</span>
+                  </span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                    <span style="font-size: 12px; font-weight: 600; color: #2B3FD6">{{ b.type }} · {{ b.edition }}</span>
+                    <span style="font-size: 19px; font-weight: 600">{{ b.name }}</span>
+                    <span style="font-size: 14px; color: #5B6070">{{ b.orgName }} · {{ b.venue }}, {{ b.city }} · {{ b.hours }}</span>
+                    <span style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; align-items: center">
+                      <span style="padding: 3px 9px; border-radius: 10px; background: #F1F0F5; font-size: 12px; font-weight: 600">dès {{ b.from }}</span>
+                      <span style="padding: 3px 9px; border-radius: 10px; background: {{ b.pBg }}; color: {{ b.pFg }}; font-size: 12px; font-weight: 600">{{ b.places }}</span>
+                      <sc-if value="{{ b.ratingShown }}" hint-placeholder-val="{{ true }}"><span style="padding: 3px 9px; border-radius: 10px; background: #FFF6DE; color: #6E4F00; font-size: 12px; font-weight: 600">★ {{ b.rating }} · {{ b.count }}</span></sc-if>
+                      <sc-if value="{{ b.showFriends }}" hint-placeholder-val="{{ true }}">
+                        <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6070; margin-left: 4px">
+                          <span style="display: flex"><sc-for list="{{ b.friendList }}" as="p" hint-placeholder-count="2"><span style="width: 22px; height: 22px; border-radius: 11px; background: {{ p.c }}; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #FFFFFF; margin-right: -6px">{{ p.i }}</span></sc-for></span>
+                          <span style="margin-left: 6px">{{ b.friendsText }}</span>
+                        </span>
+                      </sc-if>
+                    </span>
+                  </span>
+                </button>
+                <div style="flex: 1 1 220px; display: flex; gap: 8px; justify-content: flex-end">
+                  <button onClick="{{ b.interest }}" aria-pressed="{{ b.iOn }}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid {{ b.iBd }}; background: {{ b.iBg }}; color: {{ b.iFg }}; font-size: 13px; font-weight: 600">Intéressé·e</button>
+                  <button onClick="{{ b.go }}" aria-pressed="{{ b.gOn }}" style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid #2B3FD6; background: {{ b.gBg }}; color: {{ b.gFg }}; font-size: 13px; font-weight: 600">J’y vais</button>
+                </div>
+              </article>
+            </sc-for>
+          </section>
+        </sc-if>
+      </sc-for>
+      <p style="margin: 0; font-size: 12px; color: #5B6070">Bals, organisations et membres de la maquette : exemples fictifs.</p>
+    </div>
+
+    <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font: 400 26px/1.1 'Instrument Serif', Georgia, serif">Ton cercle ce mois-ci</h2>
+        <sc-if value="{{ isMember }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ circleMonth }}" as="c" hint-placeholder-count="3">
+            <button onClick="{{ c.open }}" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 4px 0; text-align: left; color: #15171F; min-height: 44px">
+              <span style="width: 34px; height: 34px; flex: none; border-radius: 17px; background: {{ c.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ c.i }}</span>
+              <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">{{ c.name }}</span><span style="font-size: 12px; color: #5B6070">{{ c.what }}</span></span>
+            </button>
+          </sc-for>
+          <button onClick="{{ goEnt }}" style="align-self: flex-start; min-height: 40px; border: 0; background: transparent; padding: 0; color: #2B3FD6; font-size: 14px; font-weight: 600">Voir mon entourage →</button>
+        </sc-if>
+        <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; font-size: 14px; color: #5B6070">Crée ton compte (18 ans et plus) pour voir à quels bals va ton cercle.</p>
+          <button onClick="{{ login }}" style="height: 44px; border-radius: 22px; border: 0; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600">Créer un compte gratuit</button>
+        </sc-if>
+      </section>
+      <section style="background: #2B3FD6; color: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font: 400 26px/1.1 'Instrument Serif', Georgia, serif">Il manque un bal ?</h2>
+        <p style="margin: 0; font-size: 14px; color: #E3E7FF">Signale-le : l’équipe vérifie la source, puis le publie. Un bal validé te rapporte des points.</p>
+        <button onClick="{{ goSignal }}" style="height: 44px; border-radius: 22px; border: 0; background: #FFFFFF; color: #2B3FD6; font-size: 14px; font-weight: 700">Signaler un bal</button>
+      </section>
+    </aside>
+  </div>
+</sc-if>
+
+<!-- ============ FICHE BAL ============ -->
+<sc-if value="{{ vBal }}" hint-placeholder-val="{{ false }}">
+  <button onClick="{{ goCal }}" style="border: 0; background: transparent; padding: 0; min-height: 44px; color: #2B3FD6; font-size: 14px; font-weight: 600">← Calendrier</button>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; margin: 8px 0 24px">
+    <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 600; color: #2B3FD6">{{ bal.type }} · {{ bal.edition }}</span>
+      <h1 style="margin: 0; font: 400 clamp(40px, 5.5vw, 60px)/1.02 'Instrument Serif', Georgia, serif">{{ bal.name }}</h1>
+      <p style="margin: 0; font-size: 17px">{{ bal.dateLong }} · {{ bal.hours }}</p>
+      <p style="margin: 0; font-size: 15px; color: #5B6070">{{ bal.venue }}, {{ bal.city }}</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px">
+        <button onClick="{{ openBalOrg }}" style="height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px">{{ bal.orgName }} <span style="color: #1E6B45">· vérifiée</span></button>
+        <span style="padding: 6px 11px; border-radius: 12px; background: {{ bal.pBg }}; color: {{ bal.pFg }}; font-size: 13px; font-weight: 600">{{ bal.places }}</span>
+        <sc-if value="{{ bal.ratingShown }}" hint-placeholder-val="{{ true }}"><span style="padding: 6px 11px; border-radius: 12px; background: #FFF6DE; color: #6E4F00; font-size: 13px; font-weight: 600">★ {{ bal.rating }} · {{ bal.count }}</span></sc-if>
+      </div>
+    </section>
+    <section style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <span style="font-size: 13px; color: #5B6070">Tarifs</span>
+      <span style="font: 400 34px/1 'Instrument Serif', Georgia, serif">dès {{ bal.from }}</span>
+      <a href="#" style="height: 44px; border-radius: 22px; background: #15171F; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">Billetterie de l’organisateur ↗</a>
+      <span style="font-size: 12px; color: #5B6070">Ballroom ne vend pas de billets.</span>
+      <div style="height: 1px; background: #E7E5EE"></div>
+      <span style="font-size: 13px; font-weight: 600">Ta présence</span>
+      <div style="display: flex; gap: 8px">
+        <button onClick="{{ balRow.interest }}" style="flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid {{ balRow.iBd }}; background: {{ balRow.iBg }}; color: {{ balRow.iFg }}; font-size: 13px; font-weight: 600">Intéressé·e</button>
+        <button onClick="{{ balRow.go }}" style="flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid #2B3FD6; background: {{ balRow.gBg }}; color: {{ balRow.gFg }}; font-size: 13px; font-weight: 600">J’y vais</button>
+      </div>
+      <span style="font-size: 12px; color: #5B6070">Visible pour ce bal par :</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ visBal }}" as="v" hint-placeholder-count="3">
+          <button onClick="{{ v.pick }}" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid {{ v.bd }}; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 12px; font-weight: 600">{{ v.label }}</button>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div role="tablist" style="display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid #E7E5EE; margin-bottom: 22px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+      <button onClick="{{ t.pick }}" role="tab" aria-selected="{{ t.on }}" style="height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid {{ t.line }}; background: transparent; color: {{ t.fg }}; font-size: 14px; font-weight: 600">{{ t.label }}</button>
+    </sc-for>
+  </div>
+
+  <!-- Infos -->
+  <sc-if value="{{ tInfos }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px">
+      <div style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 17px; line-height: 1.55; max-width: 640px">{{ bal.desc }}</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px">
+          <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 14px"><div style="font-size: 12px; color: #5B6070">Horaires</div><div style="font-size: 15px; font-weight: 600; margin-top: 4px">{{ bal.hours }}</div></div>
+          <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 14px"><div style="font-size: 12px; color: #5B6070">Tenue</div><div style="font-size: 15px; font-weight: 600; margin-top: 4px">{{ bal.dress }}</div></div>
+          <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 14px"><div style="font-size: 12px; color: #5B6070">Lieu</div><div style="font-size: 15px; font-weight: 600; margin-top: 4px">{{ bal.venue }}</div><div style="font-size: 13px; color: #5B6070">{{ bal.city }}</div></div>
+        </div>
+        <sc-if value="{{ noRides }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ proposeRide }}" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px dashed #2B3FD6; background: #F1F2FD; color: #1D2BA3; font-size: 14px; font-weight: 600">Proposer un covoiturage pour ce bal</button>
+        </sc-if>
+      </div>
+      <div style="flex: 1 1 280px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 14px; font-weight: 600">Tous les tarifs</span>
+        <sc-for list="{{ bal.tarifs }}" as="p" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid #F1F0F5"><span>{{ p.l }}</span><span style="font-weight: 600; white-space: nowrap">{{ p.p }}</span></div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Qui y va -->
+  <sc-if value="{{ tQui }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 20px; max-width: 560px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 16px; font-weight: 600">Connecte-toi pour voir qui y va</span><span style="font-size: 14px; color: #5B6070">Chaque membre choisit qui voit sa présence : tout le monde, son cercle ou personne. Les visiteurs sans compte ne voient jamais les participants.</span></div>
+    </sc-if>
+    <sc-if value="{{ isMember }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px">
+        <section style="flex: 1 1 420px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 6px 16px">
+          <sc-for list="{{ balFriends }}" as="p" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid #F1F0F5">
+              <span style="width: 36px; height: 36px; border-radius: 18px; background: {{ p.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ p.i }}</span>
+              <span style="flex: 1; font-size: 15px; font-weight: 600">{{ p.name }}</span>
+              <span style="font-size: 12px; color: #5B6070">Cercle · j’y vais</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ balNoFriends }}" hint-placeholder-val="{{ false }}"><p style="font-size: 14px; color: #5B6070">Personne de ton cercle n’a encore rendu sa présence visible.</p></sc-if>
+          <p style="font-size: 12px; color: #5B6070">Les membres qui ont choisi « tout le monde » apparaissent aussi ici. Ceux qui restent discrets n’apparaissent jamais.</p>
+        </section>
+        <section style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 14px; font-weight: 600">Tu y vas ? Demande à ton cercle</span>
+          <sc-for list="{{ askList }}" as="a" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 10px 12px">
+              <span style="width: 34px; height: 34px; border-radius: 17px; background: {{ a.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ a.i }}</span>
+              <span style="flex: 1; font-size: 14px; font-weight: 600">{{ a.name }}</span>
+              <button onClick="{{ a.ask }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #2B3FD6; background: #FFFFFF; color: #2B3FD6; font-size: 13px; font-weight: 600">{{ a.label }}</button>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <!-- Carnet de bal -->
+  <sc-if value="{{ tCarnet }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 20px; max-width: 560px"><span style="font-size: 16px; font-weight: 600">Le carnet de bal est réservé aux membres.</span></div>
+    </sc-if>
+    <sc-if value="{{ isMember }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <p style="margin: 0; font-size: 16px; line-height: 1.5; max-width: 620px">Réserve une valse avec quelqu’un pour ce bal. Si l’organisateur a publié la playlist, tu peux aussi viser un morceau précis.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+            <button onClick="{{ pickValse }}" style="height: 48px; padding: 0 20px; border-radius: 24px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 15px; font-weight: 600">Réserver une valse</button>
+            <span style="font-size: 13px; color: #5B6070">{{ pendingText }}</span>
+          </div>
+          <sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+            <section style="background: #FFFFFF; border: 1.5px solid #2B3FD6; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; gap: 12px; align-items: center"><span style="font-size: 15px; font-weight: 600">{{ pickTitle }}</span><button onClick="{{ cancelPick }}" style="height: 36px; padding: 0 12px; border: 0; background: transparent; color: #5B6070; font-size: 13px">Annuler</button></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{ eligible }}" as="e" hint-placeholder-count="5">
+                  <button onClick="{{ e.pick }}" disabled="{{ e.off }}" style="height: 44px; padding: 0 14px 0 5px; border-radius: 22px; border: 1px solid #D9D7E3; background: #FFFFFF; color: {{ e.fg }}; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px"><span style="width: 32px; height: 32px; border-radius: 16px; background: {{ e.c }}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ e.i }}</span>{{ e.short }} <span style="font-size: 11px; font-weight: 500; color: #5B6070">{{ e.tag }}</span></button>
+                </sc-for>
+              </div>
+              <span style="font-size: 12px; color: #5B6070">Une seule invitation en attente par personne. Après un refus, plus d’invitation vers elle pour ce bal.</span>
+            </section>
+          </sc-if>
+          <sc-if value="{{ balPlaylist }}" hint-placeholder-val="{{ true }}">
+            <h2 style="margin: 6px 0 0; font: 400 28px/1.1 'Instrument Serif', Georgia, serif">Ou un morceau précis</h2>
+            <sc-for list="{{ tracks }}" as="k" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 10px 14px">
+                <span style="width: 20px; flex: none; font-size: 13px; font-weight: 600; color: #8A8E9C">{{ k.num }}</span>
+                <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600">{{ k.title }}</span><span style="font-size: 12px; color: #5B6070">{{ k.by }} · {{ k.dance }}{{ k.when }}</span></span>
+                <button onClick="{{ k.pick }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #2B3FD6; background: #FFFFFF; color: #2B3FD6; font-size: 13px; font-weight: 600">Réserver</button>
+              </div>
+            </sc-for>
+            <span style="font-size: 12px; color: #5B6070">Si le morceau saute ou si l’ordre change, la réservation redevient « une valse ».</span>
+          </sc-if>
+        </div>
+        <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 14px; font-weight: 600">Ton carnet pour ce bal</span>
+            <sc-for list="{{ carnetOpts }}" as="o" hint-placeholder-count="3">
+              <button onClick="{{ o.pick }}" style="text-align: left; border-radius: 12px; border: 1.5px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ o.label }}</span><span style="font-size: 12px; color: {{ o.sfg }}">{{ o.sub }}</span></button>
+            </sc-for>
+          </section>
+          <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 14px; font-weight: 600">Tes valses pour ce bal</span>
+            <sc-if value="{{ noBalDances }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5B6070">Aucune valse réservée pour l’instant.</span></sc-if>
+            <sc-for list="{{ balDances }}" as="d" hint-placeholder-count="1">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 6px 0"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ d.who }}</span><span style="font-size: 12px; color: #5B6070">{{ d.what }}</span></span><span style="padding: 3px 9px; border-radius: 10px; background: {{ d.sBg }}; color: {{ d.sFg }}; font-size: 12px; font-weight: 600">{{ d.status }}</span></div>
+            </sc-for>
+          </section>
+        </aside>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <!-- Covoiturage -->
+  <sc-if value="{{ tCovoit }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+      <p style="margin: 0; font-size: 15px; color: #5B6070">Ouvert à tous les participants du bal, même hors d’un même salon. Pas de paiement dans Ballroom : les frais se partagent entre vous.</p>
+      <sc-for list="{{ rides }}" as="r" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 12px 14px">
+          <span style="width: 38px; height: 38px; border-radius: 19px; background: {{ r.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ r.i }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600">{{ r.who }} · {{ r.seats }}</span><span style="font-size: 13px; color: #5B6070">{{ r.from }}</span></span>
+          <button onClick="{{ r.toggle }}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #2B3FD6; background: {{ r.bg }}; color: {{ r.fg }}; font-size: 13px; font-weight: 600">{{ r.label }}</button>
+        </div>
+      </sc-for>
+      <button onClick="{{ proposeRide }}" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px dashed #2B3FD6; background: #F1F2FD; color: #1D2BA3; font-size: 14px; font-weight: 600">Proposer un trajet</button>
+    </div>
+  </sc-if>
+
+  <!-- Playlist -->
+  <sc-if value="{{ tPlaylist }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+      <p style="margin: 0; font-size: 15px; color: #5B6070">Publiée par {{ bal.orgName }}, dans l’ordre prévu. Les horaires sont indicatifs. Ballroom affiche les titres et n’héberge aucune musique.</p>
+      <sc-for list="{{ tracks }}" as="k" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 12px 14px">
+          <span style="width: 20px; flex: none; font-size: 13px; font-weight: 600; color: #8A8E9C">{{ k.num }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600">{{ k.title }}</span><span style="font-size: 12px; color: #5B6070">{{ k.by }} · {{ k.dance }}{{ k.when }}</span></span>
+          <button onClick="{{ k.pick }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #2B3FD6; background: #FFFFFF; color: #2B3FD6; font-size: 13px; font-weight: 600">Réserver ce morceau</button>
+        </div>
+      </sc-for>
+      <a href="#" style="font-size: 14px; font-weight: 600; min-height: 44px; display: flex; align-items: center">Écouter la playlist sur une plateforme de streaming ↗</a>
+    </div>
+  </sc-if>
+
+  <!-- Avis -->
+  <sc-if value="{{ tAvis }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ bal.ratingShown }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <section style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font: 400 64px/1 'Instrument Serif', Georgia, serif">{{ bal.rating }}</span>
+          <span style="font-size: 13px; color: #5B6070">sur 5 · {{ bal.count }}, éditions passées de ce bal</span>
+          <sc-for list="{{ criteria }}" as="c" hint-placeholder-count="5">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ c.label }}</span><span style="font-weight: 600">{{ c.val }}</span></div>
+              <div style="height: 6px; border-radius: 3px; background: #EFEEF4"><div style="height: 6px; width: {{ c.w }}; border-radius: 3px; background: #2B3FD6"></div></div>
+            </div>
+          </sc-for>
+        </section>
+        <section style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="3">
+            <article style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 14px; font-weight: 600">{{ r.sig }}</span><span style="padding: 2px 8px; border-radius: 9px; background: #E3F3EA; color: #1E6B45; font-size: 11px; font-weight: 700">Participation vérifiée</span><span style="font-size: 12px; color: #5B6070">{{ r.ed }}</span><span style="margin-left: auto; color: #8A6400; letter-spacing: 1px">{{ r.stars }}</span></div>
+              <p style="margin: 0; font-size: 15px; line-height: 1.5">{{ r.text }}</p>
+              <sc-if value="{{ r.hasReply }}" hint-placeholder-val="{{ false }}"><div style="background: #F6F5F2; border-radius: 12px; padding: 10px 12px; font-size: 14px"><b style="font-weight: 600">Réponse de l’organisateur · </b>{{ r.reply }}</div></sc-if>
+            </article>
+          </sc-for>
+          <p style="margin: 0; font-size: 12px; color: #5B6070">Seuls les membres dont la présence a été vérifiée peuvent donner un avis, dans un délai limité après le bal. Chaque avis est relu avant publication. L’auteur peut signer, ne mettre que ses initiales ou rester anonyme.</p>
+        </section>
+      </div>
+    </sc-if>
+    <sc-if value="{{ bal.ratingHidden }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 20px; max-width: 560px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 16px; font-weight: 600">Pas encore de note</span><span style="font-size: 14px; color: #5B6070">La note d’un bal s’affiche à partir de 5 avis vérifiés. {{ bal.count }} pour l’instant.</span></div>
+    </sc-if>
+  </sc-if>
+
+  <!-- Galerie -->
+  <sc-if value="{{ tGalerie }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 20px; max-width: 560px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 16px; font-weight: 600">La galerie est réservée aux membres</span><span style="font-size: 14px; color: #5B6070">Photos et vidéos des éditions passées, visibles avec un compte gratuit.</span><button onClick="{{ login }}" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600">Créer un compte</button></div>
+    </sc-if>
+    <sc-if value="{{ isMember }}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 10px">
+        <div style="height: 150px; border-radius: 14px; background: #DCE0FA"></div>
+        <div style="height: 150px; border-radius: 14px; background: #15171F; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 7l8 5-8 5z"/></svg></div>
+        <div style="height: 150px; border-radius: 14px; background: #ECE8DF"></div>
+        <div style="height: 150px; border-radius: 14px; background: #C9CFF5"></div>
+        <div style="height: 150px; border-radius: 14px; background: #E7E5EE"></div>
+        <div style="height: 150px; border-radius: 14px; background: #DCE0FA"></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px">
+        <span style="font-size: 13px; color: #5B6070">Édition 2025 · photos des participants vérifiés et de l’organisateur</span>
+        <button onClick="{{ askRemoval }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 13px; font-weight: 600">Tu y figures ? Demander le retrait ou le floutage</button>
+      </div>
+    </sc-if>
+  </sc-if>
+</sc-if>
+
+<!-- ============ ORGANISATION ============ -->
+<sc-if value="{{ vOrg }}" hint-placeholder-val="{{ false }}">
+  <button onClick="{{ goCal }}" style="border: 0; background: transparent; padding: 0; min-height: 44px; color: #2B3FD6; font-size: 14px; font-weight: 600">← Calendrier</button>
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; margin: 8px 0 24px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="align-self: flex-start; padding: 4px 10px; border-radius: 10px; background: #E3F3EA; color: #1E6B45; font-size: 12px; font-weight: 700">Page gérée par l’organisateur · vérifiée</span>
+      <h1 style="margin: 0; font: 400 clamp(40px, 5.5vw, 60px)/1.02 'Instrument Serif', Georgia, serif">{{ org.name }}</h1>
+      <p style="margin: 0; font-size: 16px; color: #5B6070; max-width: 640px">{{ org.city }} · {{ org.about }}</p>
+    </div>
+    <button onClick="{{ orgRow.follow }}" style="height: 48px; padding: 0 20px; border-radius: 24px; border: 1.5px solid #2B3FD6; background: {{ orgRow.fBg }}; color: {{ orgRow.fFg }}; font-size: 15px; font-weight: 600">{{ orgRow.fLabel }}</button>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 400 30px/1.1 'Instrument Serif', Georgia, serif">Prochains bals</h2>
+      <sc-for list="{{ orgBals }}" as="b" hint-placeholder-count="2">
+        <button onClick="{{ b.open }}" style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 12px 14px; text-align: left; color: #15171F">
+          <span style="width: 56px; flex: none; text-align: center; display: flex; flex-direction: column; padding: 6px 0; border-radius: 12px; background: #F1F2FD"><span style="font-size: 10px; font-weight: 700; color: #2B3FD6">{{ b.day }}</span><span style="font: 400 30px/1 'Instrument Serif', Georgia, serif">{{ b.num }}</span><span style="font-size: 10px; color: #5B6070">{{ b.mon }}</span></span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">{{ b.name }}</span><span style="font-size: 13px; color: #5B6070">{{ b.venue }}, {{ b.city }} · dès {{ b.from }}</span></span>
+          <span style="padding: 3px 9px; border-radius: 10px; background: {{ b.pBg }}; color: {{ b.pFg }}; font-size: 12px; font-weight: 600">{{ b.places }}</span>
+        </button>
+      </sc-for>
+    </section>
+    <section style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 400 26px/1.1 'Instrument Serif', Georgia, serif">Ses bals</h2>
+      <sc-for list="{{ org.series }}" as="s" hint-placeholder-count="2">
+        <div style="display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #F1F0F5"><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ s.name }}</span><span style="font-size: 12px; color: #5B6070">{{ s.ed }}</span></span><span style="font-size: 13px; font-weight: 600; color: #6E4F00">{{ s.rating }}</span></div>
+      </sc-for>
+      <span style="font-size: 12px; color: #5B6070">La note des éditions passées est reportée sur chaque bal et sur l’organisation.</span>
+    </section>
+  </div>
+</sc-if>
+
+<!-- ============ MES BALS ============ -->
+<sc-if value="{{ vMes }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 24px; max-width: 560px; display: flex; flex-direction: column; gap: 10px"><h1 style="margin: 0; font: 400 40px/1.05 'Instrument Serif', Georgia, serif">Mes bals</h1><span style="font-size: 15px; color: #5B6070">Ton espace personnel : bals à venir et passés, valses, sceaux, statistiques. Gratuit, 18 ans et plus.</span><button onClick="{{ login }}" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600">Créer un compte</button></div>
+  </sc-if>
+  <sc-if value="{{ isMember }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+          <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="Ta photo de profil" style="width: 104px; height: 104px; border-radius: 52px; object-fit: cover"></sc-if>
+          <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><span style="width: 104px; height: 104px; border-radius: 52px; background: #15171F; color: #FFFFFF; font-size: 34px; font-weight: 700; display: flex; align-items: center; justify-content: center">AM</span></sc-if>
+          <label style="position: relative; height: 38px; padding: 0 14px; border-radius: 19px; border: 1.5px solid #2B3FD6; color: #2B3FD6; font-size: 13px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Changer la photo<input type="file" accept="image/*" onChange="{{ onPhoto }}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
+          <h1 style="margin: 4px 0 0; font: 400 36px/1.05 'Instrument Serif', Georgia, serif">Alex Martin</h1>
+          <p style="margin: 0; font-size: 14px; color: #5B6070">Valseur depuis trois saisons, toujours partant pour un bal historique.</p>
+        </section>
+        <section style="background: #15171F; color: #FFFFFF; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 12px; font-weight: 600; color: #C9CFF5">Ta progression · visible par toi seul</span>
+          <span style="font: 400 34px/1.05 'Instrument Serif', Georgia, serif">Niveau 3 sur 5</span>
+          <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,0.16)"><div style="height: 8px; width: 58%; border-radius: 4px; background: #8E9BFF"></div></div>
+          <span style="font-size: 12px; color: #C9CFF5; line-height: 1.45">Bals vécus et contributions utiles (bal signalé et validé, avis, photos). Pas de classement. Noms des niveaux à définir.</span>
+        </section>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 12px"><div style="font: 400 30px/1 'Instrument Serif', Georgia, serif">7</div><div style="font-size: 12px; color: #5B6070; margin-top: 4px">bals cette saison</div></div>
+          <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 12px"><div style="font: 400 30px/1 'Instrument Serif', Georgia, serif">38 h</div><div style="font-size: 12px; color: #5B6070; margin-top: 4px">heures de bal</div></div>
+          <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 12px"><div style="font: 400 30px/1 'Instrument Serif', Georgia, serif">≈ 290 €</div><div style="font-size: 12px; color: #5B6070; margin-top: 4px">dépenses</div></div>
+        </div>
+        <span style="font-size: 12px; color: #5B6070">Saison de septembre à août. Ton récap sort fin août.</span>
+      </aside>
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font: 400 32px/1.1 'Instrument Serif', Georgia, serif">À venir</h2>
+          <sc-if value="{{ noMine }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #5B6070">Aucun bal prévu. Parcours le calendrier.</span></sc-if>
+          <sc-for list="{{ mine }}" as="b" hint-placeholder-count="2">
+            <button onClick="{{ b.open }}" style="display: flex; align-items: center; gap: 14px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 12px 14px; text-align: left; color: #15171F">
+              <span style="width: 56px; flex: none; text-align: center; display: flex; flex-direction: column; padding: 6px 0; border-radius: 12px; background: #F1F2FD"><span style="font-size: 10px; font-weight: 700; color: #2B3FD6">{{ b.day }}</span><span style="font: 400 30px/1 'Instrument Serif', Georgia, serif">{{ b.num }}</span><span style="font-size: 10px; color: #5B6070">{{ b.mon }}</span></span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{ b.name }}</span><span style="font-size: 13px; color: #5B6070">{{ b.city }} · {{ b.hours }}</span></span>
+              <span style="padding: 3px 9px; border-radius: 10px; background: #F1F2FD; color: #1D2BA3; font-size: 12px; font-weight: 600">{{ b.status }}</span>
+            </button>
+          </sc-for>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font: 400 32px/1.1 'Instrument Serif', Georgia, serif">Mes valses</h2>
+          <sc-if value="{{ noDances }}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: #5B6070">Aucune valse réservée.</span></sc-if>
+          <sc-for list="{{ allDances }}" as="d" hint-placeholder-count="1">
+            <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 12px 14px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ d.who }} · {{ d.what }}</span><span style="font-size: 12px; color: #5B6070">{{ d.balName }}</span></span><span style="padding: 3px 9px; border-radius: 10px; background: {{ d.sBg }}; color: {{ d.sFg }}; font-size: 12px; font-weight: 600">{{ d.status }}</span></div>
+          </sc-for>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font: 400 32px/1.1 'Instrument Serif', Georgia, serif">Mes sceaux</h2>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr)); gap: 10px">
+            <sc-for list="{{ seals }}" as="z" hint-placeholder-count="3">
+              <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+                <span style="width: 68px; height: 68px; border-radius: 34px; border: 2px solid #2B3FD6; box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 5px #2B3FD6; display: flex; align-items: center; justify-content: center; font: italic 400 17px 'Instrument Serif', Georgia, serif; color: #1D2BA3">{{ z.date }}</span>
+                <span style="font-size: 14px; font-weight: 600">{{ z.name }}</span>
+                <span style="font-size: 12px; color: #5B6070">{{ z.bal }}</span>
+                <sc-if value="{{ z.photo }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; color: #1E6B45">+ photo souvenir</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font: 400 32px/1.1 'Instrument Serif', Georgia, serif">Historique</h2>
+          <sc-for list="{{ history }}" as="h" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E7E5EE"><span style="flex: 1; font-size: 15px; font-weight: 600">{{ h.name }}</span><span style="font-size: 13px; color: #5B6070">{{ h.date }}</span><span style="padding: 3px 9px; border-radius: 10px; background: {{ h.bg }}; color: {{ h.fg }}; font-size: 12px; font-weight: 600">{{ h.status }}</span></div>
+          </sc-for>
+          <span style="font-size: 12px; color: #5B6070">« J’y étais » déclaré : compte dans tes statistiques, mais seule une présence vérifiée permet de donner un avis.</span>
+        </section>
+      </div>
+    </div>
+  </sc-if>
+</sc-if>
+
+<!-- ============ RÉGLAGES ============ -->
+<sc-if value="{{ vReg }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin: 0 0 6px; font: 400 clamp(40px, 5vw, 56px)/1.05 'Instrument Serif', Georgia, serif">Confidentialité</h1>
+  <p style="margin: 0 0 24px; font-size: 16px; color: #5B6070; max-width: 640px">Tu contrôles ce qu’on voit de toi. Aucune fonctionnalité ne doit pouvoir servir à insister auprès de quelqu’un.</p>
+  <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}"><p style="font-size: 15px">Connecte-toi pour régler ta confidentialité.</p></sc-if>
+  <sc-if value="{{ isMember }}" hint-placeholder-val="{{ true }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px">
+      <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Qui voit ma présence aux bals</h2>
+        <sc-for list="{{ presOpts }}" as="o" hint-placeholder-count="3">
+          <button onClick="{{ o.pick }}" style="text-align: left; border-radius: 12px; border: 1.5px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ o.label }}</span><span style="font-size: 12px; color: {{ o.sfg }}">{{ o.sub }}</span></button>
+        </sc-for>
+        <span style="font-size: 12px; color: #5B6070">Avant et après le bal, modifiable bal par bal. Hors du bal, « au bal en ce moment » n’est visible que de ton cercle.</span>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Sur place, pendant le bal</h2>
+        <sc-for list="{{ onSiteOpts }}" as="o" hint-placeholder-count="2">
+          <button onClick="{{ o.pick }}" style="text-align: left; border-radius: 12px; border: 1.5px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ o.label }}</span><span style="font-size: 12px; color: {{ o.sfg }}">{{ o.sub }}</span></button>
+        </sc-for>
+        <span style="font-size: 12px; color: #5B6070">Les participants présents se voient entre eux dans l’application, sauf ceux qui ont choisi d’être invisibles. Modifiable à tout moment, même pendant le bal.</span>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Mon carnet de bal, par défaut</h2>
+        <sc-for list="{{ carnetDefault }}" as="o" hint-placeholder-count="3">
+          <button onClick="{{ o.pick }}" style="text-align: left; border-radius: 12px; border: 1.5px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ o.label }}</span><span style="font-size: 12px; color: {{ o.sfg }}">{{ o.sub }}</span></button>
+        </sc-for>
+        <span style="font-size: 12px; color: #5B6070">8 à 10 invitations en attente au maximum par bal. Un refus s’affiche « Mon carnet est complet pour ce bal ».</span>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Cercle et recherche</h2>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px"><span style="font-size: 14px">Apparaître dans la recherche de membres</span><button onClick="{{ toggleSearch }}" aria-pressed="{{ searchOn }}" aria-label="Apparaître dans la recherche de membres" style="width: 52px; height: 32px; flex: none; border-radius: 16px; border: 0; padding: 3px; display: flex; justify-content: {{ searchJ }}; background: {{ searchBg }}"><span style="width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF"></span></button></div>
+        <span style="font-size: 13px; color: #5B6070">Une demande de cercle doit être acceptée. Pas de relance après un refus. Blocage et signalement possibles à tout moment.</span>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 17px; font-weight: 600">Vérification de ma présence</h2>
+        <sc-for list="{{ checkOpts }}" as="o" hint-placeholder-count="2">
+          <button onClick="{{ o.pick }}" style="text-align: left; border-radius: 12px; border: 1.5px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ o.label }}</span><span style="font-size: 12px; color: {{ o.sfg }}">{{ o.sub }}</span></button>
+        </sc-for>
+        <span style="font-size: 12px; color: #5B6070; line-height: 1.5">Faite par l’application, seulement pour les bals où tu as dit « J’y vais », pendant leurs horaires. On garde « présent·e au bal, vérifié à telle heure », jamais tes coordonnées. Les essais à heure fixe demandent l’autorisation de localisation « Toujours » sur ton téléphone ; sans elle, seule la vérification à l’ouverture de l’app fonctionne.</span>
+      </section>
+    </div>
+  </sc-if>
+</sc-if>
+
+<!-- ============ SE PRÉPARER ============ -->
+<sc-if value="{{ vPrep }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin: 0 0 6px; font: 400 clamp(40px, 5vw, 56px)/1.05 'Instrument Serif', Georgia, serif">Se préparer</h1>
+  <p style="margin: 0 0 20px; font-size: 16px; color: #5B6070; max-width: 640px">Où acheter ou louer sa tenue et ses chaussures, chez des partenaires, avec une réduction pour les membres. Même sans bal prévu.</p>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px">
+    <sc-for list="{{ prepCats }}" as="c" hint-placeholder-count="4">
+      <button onClick="{{ c.pick }}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid {{ c.bd }}; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 14px; font-weight: 600">{{ c.label }}</button>
+    </sc-for>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 14px">
+    <sc-for list="{{ partners }}" as="p" hint-placeholder-count="3">
+      <article style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column">
+        <div style="height: 140px; background: {{ p.tint }}"></div>
+        <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 600; color: #2B3FD6">Partenaire (exemple)</span><span style="font-size: 16px; font-weight: 600">{{ p.what }}</span><span style="font-size: 13px; color: #5B6070">{{ p.where }} · −X % pour les membres</span></div>
+      </article>
+    </sc-for>
+  </div>
+  <p style="margin: 16px 0 0; font-size: 12px; color: #5B6070">Ce qui dépend d’un bal précis, comme le covoiturage, reste sur la page du bal.</p>
+</sc-if>
+
+<!-- ============ ENTOURAGE ============ -->
+<sc-if value="{{ vEnt }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin: 0 0 6px; font: 400 clamp(40px, 5vw, 56px)/1.05 'Instrument Serif', Georgia, serif">Entourage</h1>
+  <p style="margin: 0 0 18px; font-size: 16px; color: #5B6070; max-width: 640px">Ton cercle, tes salons et les organisations que tu suis.</p>
+  <div role="tablist" style="display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid #E7E5EE; margin-bottom: 22px">
+    <sc-for list="{{ entTabs }}" as="t" hint-placeholder-count="3">
+      <button onClick="{{ t.pick }}" role="tab" aria-selected="{{ t.on }}" style="height: 44px; padding: 0 14px; border: 0; border-bottom: 2px solid {{ t.line }}; background: transparent; color: {{ t.fg }}; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px">{{ t.label }}<sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #2B3FD6; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.badge }}</span></sc-if></button>
+    </sc-for>
+  </div>
+  <sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 20px; max-width: 560px; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 16px; font-weight: 600">Ton entourage est réservé aux membres.</span><span style="font-size: 14px; color: #5B6070">Recherche de membres, cercle, salons et organisations suivies, avec un compte gratuit.</span><button onClick="{{ login }}" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600">Créer un compte</button></div>
+  </sc-if>
+  <sc-if value="{{ eCercle }}" hint-placeholder-val="{{ true }}">
+    <p style="margin: 0 0 14px; font-size: 14px; color: #5B6070">Cherche n’importe quel membre et envoie-lui une demande : elle doit être acceptée.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <label style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; background: #FFFFFF; border: 1.5px solid #2B3FD6; border-radius: 26px; color: #5B6070">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+          <input type="search" value="{{ q }}" onChange="{{ onSearch }}" placeholder="Rechercher un membre par son nom (essaie « Camille »)" aria-label="Rechercher un membre" style="border: 0; outline: 0; flex: 1; min-width: 0; font-size: 16px; background: transparent; color: #15171F">
+        </label>
+        <sc-if value="{{ qEmpty }}" hint-placeholder-val="{{ true }}">
+          <span style="font-size: 13px; font-weight: 600; color: #5B6070; margin-top: 6px">Suggestions : un sceau ou des bals en commun</span>
+          <sc-for list="{{ suggestions }}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 10px 12px">
+              <span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{ m.c }}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ m.i }}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; color: #5B6070">{{ m.ctx }}</span></span>
+              <button onClick="{{ m.act }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid {{ m.bd }}; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 13px; font-weight: 600">{{ m.label }}</button>
+              <button onClick="{{ m.more }}" aria-label="Bloquer ou signaler" style="width: 40px; height: 40px; flex: none; border-radius: 20px; border: 0; background: transparent; color: #5B6070; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ qFilled }}" hint-placeholder-val="{{ false }}">
+          <sc-for list="{{ results }}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 10px 12px">
+              <span style="width: 42px; height: 42px; flex: none; border-radius: 21px; background: {{ m.c }}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ m.i }}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; color: #5B6070">{{ m.ctx }}</span></span>
+              <button onClick="{{ m.act }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid {{ m.bd }}; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 13px; font-weight: 600">{{ m.label }}</button>
+              <button onClick="{{ m.more }}" aria-label="Bloquer ou signaler" style="width: 40px; height: 40px; flex: none; border-radius: 20px; border: 0; background: transparent; color: #5B6070; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5B6070">Aucun membre trouvé avec ce nom.</p></sc-if>
+        </sc-if>
+        <p style="margin: 4px 0 0; font-size: 12px; color: #5B6070">Les membres qui ont choisi de ne pas apparaître dans la recherche ne s’affichent jamais ici. <button onClick="{{ goReg }}" style="border: 0; background: transparent; padding: 0; color: #2B3FD6; font-size: 12px; font-weight: 600">Régler ma visibilité</button></p>
+      </section>
+      <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <sc-if value="{{ hasIncoming }}" hint-placeholder-val="{{ true }}">
+          <section style="background: #FFFFFF; border: 1.5px solid #2B3FD6; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 14px; font-weight: 600">Demandes reçues</span>
+            <sc-for list="{{ incomingRows }}" as="m" hint-placeholder-count="1">
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 10px"><span style="width: 38px; height: 38px; border-radius: 19px; background: {{ m.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ m.i }}</span><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; color: #5B6070">{{ m.ctx }}</span></span></div>
+                <div style="display: flex; gap: 8px"><button onClick="{{ m.accept }}" style="flex: 1; height: 40px; border-radius: 20px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 13px; font-weight: 600">Accepter</button><button onClick="{{ m.refuse }}" style="flex: 1; height: 40px; border-radius: 20px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 13px; font-weight: 600">Refuser</button></div>
+              </div>
+            </sc-for>
+          </section>
+        </sc-if>
+        <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 14px; font-weight: 600; margin-bottom: 4px">Mon cercle · {{ circleCount }}</span>
+          <sc-for list="{{ circleRows }}" as="m" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-bottom: 1px solid #F1F0F5">
+              <span style="width: 34px; height: 34px; border-radius: 17px; background: {{ m.c }}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ m.i }}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; color: #5B6070">{{ m.ctx }}</span></span>
+              <button onClick="{{ m.remove }}" style="height: 34px; padding: 0 10px; border: 0; background: transparent; color: #5B6070; font-size: 12px; font-weight: 600">Retirer</button>
+            </div>
+          </sc-for>
+        </section>
+      </aside>
+    </div>
+  </sc-if>
+  <sc-if value="{{ eSalons }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <aside style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ salonList }}" as="l" hint-placeholder-count="2">
+          <button onClick="{{ l.pick }}" style="text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid {{ l.bd }}; background: {{ l.bg }}; color: {{ l.fg }}; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ l.name }}</span><span style="font-size: 12px; color: {{ l.sub }}">{{ l.meta }}</span></button>
+        </sc-for>
+        <button onClick="{{ createSalon }}" style="height: 44px; border-radius: 22px; border: 1.5px dashed #2B3FD6; background: #F1F2FD; color: #1D2BA3; font-size: 14px; font-weight: 600">Créer un salon</button>
+      </aside>
+      <section style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; display: flex; flex-direction: column; overflow: hidden">
+        <div style="padding: 16px 18px; border-bottom: 1px solid #E7E5EE; display: flex; flex-direction: column; gap: 4px">
+          <span style="font: 400 30px/1.05 'Instrument Serif', Georgia, serif">{{ salon.name }}</span>
+          <span style="font-size: 13px; color: #5B6070">{{ salon.members }} membres · {{ salon.desc }}</span>
+        </div>
+        <div style="max-height: 560px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+          <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="4">
+            <div style="display: flex; gap: 10px; align-items: flex-start; align-self: {{ m.align }}; flex-direction: {{ m.dir }}; max-width: 88%">
+              <span style="width: 32px; height: 32px; flex: none; border-radius: 16px; background: {{ m.c }}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ m.i }}</span>
+              <div style="min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: {{ m.items }}">
+                <span style="font-size: 12px; color: #5B6070"><b style="font-weight: 600; color: #15171F">{{ m.name }}</b> · {{ m.time }}</span>
+                <sc-if value="{{ m.hasText }}" hint-placeholder-val="{{ true }}"><span style="background: {{ m.bBg }}; color: {{ m.bFg }}; border-radius: {{ m.radius }}; padding: 10px 12px; font-size: 15px; line-height: 1.45">{{ m.text }}</span></sc-if>
+                <sc-if value="{{ m.hasMention }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ m.mOpen }}" style="display: flex; align-items: center; gap: 8px; border: 1px solid #C9CFF5; background: #F1F2FD; color: #1D2BA3; border-radius: 12px; padding: 6px 10px; font-size: 13px; font-weight: 600; text-align: left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>{{ m.mName }} · {{ m.mDate }}</button>
+                </sc-if>
+                <sc-if value="{{ m.isBal }}" hint-placeholder-val="{{ false }}">
+                  <div style="width: 320px; max-width: 100%; border: 1px solid #E7E5EE; border-radius: 16px; overflow: hidden; background: #FFFFFF">
+                    <div style="display: flex; gap: 12px; padding: 12px; align-items: center">
+                      <span style="width: 52px; flex: none; text-align: center; display: flex; flex-direction: column; padding: 6px 0; border-radius: 12px; background: #F1F2FD"><span style="font-size: 10px; font-weight: 700; color: #2B3FD6">{{ m.bDay }}</span><span style="font: 400 28px/1 'Instrument Serif', Georgia, serif">{{ m.bNum }}</span><span style="font-size: 10px; color: #5B6070">{{ m.bMon }}</span></span>
+                      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ m.bName }}</span><span style="font-size: 12px; color: #5B6070">{{ m.bWhere }}</span><span style="font-size: 12px; color: #5B6070">dès {{ m.bFrom }} · <span style="color: {{ m.pFg }}; font-weight: 600">{{ m.bPlaces }}</span></span></span>
+                    </div>
+                    <div style="padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px">
+                      <span style="font-size: 12px; color: #1D2BA3; font-weight: 600">{{ m.bGoing }}</span>
+                      <div style="display: flex; gap: 8px"><button onClick="{{ m.go }}" style="flex: 1; height: 40px; border-radius: 20px; border: 1.5px solid #2B3FD6; background: {{ m.gBg }}; color: {{ m.gFg }}; font-size: 13px; font-weight: 600">J’y vais</button><button onClick="{{ m.open }}" style="flex: 1; height: 40px; border-radius: 20px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 13px; font-weight: 600">Voir le bal</button></div>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ m.isRide }}" hint-placeholder-val="{{ false }}">
+                  <div style="width: 320px; max-width: 100%; border: 1px solid #E7E5EE; border-radius: 16px; background: #FFFFFF; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+                    <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #2B3FD6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M4 16h16v3H4z"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/></svg>Covoiturage</span>
+                    <span style="font-size: 15px; font-weight: 600">{{ m.rBal }}</span>
+                    <span style="font-size: 13px; color: #5B6070">{{ m.rFrom }} · départ {{ m.rTime }} · {{ m.rLeft }}</span>
+                    <button onClick="{{ m.rTake }}" style="height: 40px; border-radius: 20px; border: 1.5px solid #2B3FD6; background: {{ m.rBg }}; color: {{ m.rFg }}; font-size: 13px; font-weight: 600">{{ m.rLabel }}</button>
+                    <span style="font-size: 11px; color: #5B6070">Aussi visible dans l’onglet Covoiturage du bal.</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ m.isSortie }}" hint-placeholder-val="{{ false }}">
+                  <div style="width: 320px; max-width: 100%; border-radius: 16px; background: #2B3FD6; color: #FFFFFF; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+                    <span style="font-size: 12px; font-weight: 600; color: #E3E7FF">Sortie du salon · {{ m.sDate }}</span>
+                    <span style="font: 400 24px/1.1 'Instrument Serif', Georgia, serif">{{ m.sBal }}</span>
+                    <span style="font-size: 13px; color: #E3E7FF">{{ m.sCount }}</span>
+                    <div style="display: flex; gap: 8px"><button onClick="{{ m.sToggle }}" style="flex: 1; height: 40px; border-radius: 20px; border: 0; background: {{ m.sBg }}; color: {{ m.sFg }}; font-size: 13px; font-weight: 700">{{ m.sLabel }}</button><button onClick="{{ m.open }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.5); background: transparent; color: #FFFFFF; font-size: 13px; font-weight: 600">Voir le bal</button></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ m.tiles }}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 300px; max-width: 100%"><div style="height: 80px; border-radius: 10px; background: #DCE0FA"></div><div style="height: 80px; border-radius: 10px; background: #ECE8DF"></div><div style="height: 80px; border-radius: 10px; background: #C9CFF5"></div></div></sc-if>
+                <sc-if value="{{ m.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ m.img }}" alt="Photo partagée" style="width: 240px; max-width: 100%; border-radius: 14px; object-fit: cover"></sc-if>
+              </div>
+              <sc-if value="{{ m.other }}" hint-placeholder-val="{{ true }}"><button onClick="{{ m.report }}" aria-label="Signaler ce message" style="width: 32px; height: 32px; flex: none; border-radius: 16px; border: 0; background: transparent; color: #8A8E9C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ trayMenu }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top: 1px solid #E7E5EE; padding: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 8px">
+            <button onClick="{{ trayBal }}" style="text-align: left; border: 1px solid #D9D7E3; background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; color: #15171F"><span style="font-size: 14px; font-weight: 600">Partager un bal</span><span style="font-size: 12px; color: #5B6070">Fiche du bal, avec qui y va</span></button>
+            <button onClick="{{ trayRide }}" style="text-align: left; border: 1px solid #D9D7E3; background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; color: #15171F"><span style="font-size: 14px; font-weight: 600">Proposer un covoiturage</span><span style="font-size: 12px; color: #5B6070">Relié à la page du bal</span></button>
+            <button onClick="{{ traySortie }}" style="text-align: left; border: 1px solid #D9D7E3; background: #FFFFFF; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 2px; color: #15171F"><span style="font-size: 14px; font-weight: 600">Organiser une sortie</span><span style="font-size: 12px; color: #5B6070">Qui vient avec le salon</span></button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ trayPick }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top: 1px solid #E7E5EE; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; font-weight: 600">{{ trayTitle }}</span>
+            <sc-for list="{{ trayBals }}" as="t" hint-placeholder-count="4">
+              <button onClick="{{ t.pick }}" style="display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid #E7E5EE; background: #FFFFFF; border-radius: 12px; padding: 8px 10px; color: #15171F"><span style="width: 44px; font-size: 12px; font-weight: 700; color: #2B3FD6">{{ t.day }} {{ t.num }}</span><span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 600">{{ t.name }}</span><span style="font-size: 12px; color: #5B6070">{{ t.city }}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ trayRideForm }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top: 1px solid #E7E5EE; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 13px; font-weight: 600">Covoiturage pour {{ rideBalName }}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <label style="flex: 2 1 180px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Départ<input value="{{ rideFrom }}" onChange="{{ onRideFrom }}" style="height: 42px; padding: 0 12px; border: 1px solid #D9D7E3; border-radius: 12px; font-size: 15px"></label>
+              <label style="flex: 1 1 100px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">Heure<input value="{{ rideTime }}" onChange="{{ onRideTime }}" style="height: 42px; padding: 0 12px; border: 1px solid #D9D7E3; border-radius: 12px; font-size: 15px"></label>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 12px; font-weight: 600; margin-right: 4px">Places</span>
+              <sc-for list="{{ seatOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="width: 40px; height: 40px; border-radius: 20px; border: 1px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 14px; font-weight: 600">{{ o.label }}</button></sc-for>
+            </div>
+            <button onClick="{{ publishRide }}" style="align-self: flex-start; height: 44px; padding: 0 18px; border-radius: 22px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 14px; font-weight: 600">Publier dans le salon et sur la page du bal</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasSuggest }}" hint-placeholder-val="{{ false }}">
+          <div style="border-top: 1px solid #E7E5EE; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 11px; font-weight: 600; color: #5B6070">Mentionner un bal</span>
+            <sc-for list="{{ suggestBals }}" as="t" hint-placeholder-count="3">
+              <button onClick="{{ t.pick }}" style="display: flex; align-items: center; gap: 10px; text-align: left; border: 0; background: #F1F2FD; border-radius: 10px; padding: 8px 10px; color: #15171F; min-height: 40px"><span style="font-size: 12px; font-weight: 700; color: #2B3FD6">{{ t.day }} {{ t.num }}</span><span style="font-size: 14px; font-weight: 600">{{ t.name }}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="border-top: 1px solid #E7E5EE; padding: 12px; display: flex; gap: 8px; align-items: center">
+          <button onClick="{{ toggleTray }}" aria-label="Ajouter un bal, un covoiturage ou une sortie" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: {{ trayBtnBg }}; color: {{ trayBtnFg }}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <label aria-label="Partager une photo" style="position: relative; width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid #D9D7E3; color: #15171F; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>
+            <input type="file" accept="image/*" onChange="{{ onSalonPhoto }}" style="position: absolute; width: 1px; height: 1px; opacity: 0">
+          </label>
+          <label style="flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; padding: 0 16px; border-radius: 22px; border: 1px solid #D9D7E3; background: #FFFFFF">
+            <input value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="Écrire à {{ salon.name }} · # pour mentionner un bal" aria-label="Écrire un message au salon" style="border: 0; outline: 0; flex: 1; min-width: 0; font-size: 15px; background: transparent; color: #15171F">
+          </label>
+          <button onClick="{{ sendMsg }}" aria-label="Envoyer" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: #2B3FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
+        </div>
+        <span style="padding: 0 16px 12px; font-size: 11px; color: #5B6070">Visible des membres du salon. Chaque message peut être signalé à la modération.</span>
+      </section>
+    </div>
+  </sc-if>
+  <sc-if value="{{ eOrgs }}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 0 0 14px; font-size: 14px; color: #5B6070">Suivre une organisation, c’est être prévenu·e de ses nouveaux bals. Sans réciprocité.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 14px">
+      <sc-for list="{{ orgList }}" as="o" hint-placeholder-count="4">
+        <article style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font: 400 26px/1.1 'Instrument Serif', Georgia, serif">{{ o.name }}</span>
+          <span style="font-size: 13px; color: #5B6070">{{ o.city }} · {{ o.about }}</span>
+          <div style="display: flex; gap: 8px; margin-top: auto">
+            <button onClick="{{ o.follow }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1.5px solid #2B3FD6; background: {{ o.fBg }}; color: {{ o.fFg }}; font-size: 13px; font-weight: 600">{{ o.fLabel }}</button>
+            <button onClick="{{ o.open }}" style="height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 13px; font-weight: 600">Voir la page</button>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </sc-if>
+</sc-if>
+
+<!-- ============ SIGNALER ============ -->
+<sc-if value="{{ vSignal }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin: 0 0 6px; font: 400 clamp(40px, 5vw, 56px)/1.05 'Instrument Serif', Georgia, serif">Signaler un bal</h1>
+  <p style="margin: 0 0 20px; font-size: 16px; color: #5B6070; max-width: 640px">L’équipe vérifie la source, écarte les doublons, puis publie. Si le bal est validé, tu gagnes des points.</p>
+  <sc-if value="{{ signalForm }}" hint-placeholder-val="{{ true }}">
+    <form style="max-width: 640px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 20px">
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Nom du bal<input placeholder="Ex. Bal de printemps" style="height: 46px; padding: 0 14px; border: 1px solid #D9D7E3; border-radius: 12px; font-size: 15px"></label>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px">
+        <label style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Date<input type="date" style="height: 46px; padding: 0 14px; border: 1px solid #D9D7E3; border-radius: 12px; font-size: 15px"></label>
+        <label style="flex: 2 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Lieu et ville<input placeholder="Salle, ville" style="height: 46px; padding: 0 14px; border: 1px solid #D9D7E3; border-radius: 12px; font-size: 15px"></label>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Source<input placeholder="Site de l’organisateur, annonce, groupe WhatsApp…" style="height: 46px; padding: 0 14px; border: 1px solid #D9D7E3; border-radius: 12px; font-size: 15px"></label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Un mot pour l’équipe (facultatif)<textarea style="height: 90px; padding: 10px 14px; border: 1px solid #D9D7E3; border-radius: 12px; font-size: 15px; resize: none"></textarea></label>
+      <button type="button" onClick="{{ sendSignal }}" style="align-self: flex-start; height: 48px; padding: 0 22px; border-radius: 24px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 15px; font-weight: 600">Envoyer le signalement</button>
+    </form>
+  </sc-if>
+  <sc-if value="{{ signalDone }}" hint-placeholder-val="{{ false }}">
+    <div style="max-width: 640px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 8px"><span style="font: 400 32px/1.1 'Instrument Serif', Georgia, serif">Merci, c’est noté.</span><span style="font-size: 15px; color: #5B6070">Le bal entre dans la file de l’équipe. Tu seras prévenu·e de sa publication et des points gagnés.</span><button onClick="{{ goCal }}" style="align-self: flex-start; height: 44px; padding: 0 16px; border-radius: 22px; border: 0; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600">Retour au calendrier</button></div>
+  </sc-if>
+</sc-if>
+
+</main>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100% - 48px); padding: 12px 18px; border-radius: 14px; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600">{{ toast }}</div>
+</sc-if>
+</div>
+</template>
+<script>
+/* Ballroom — moteur autonome pour lire les maquettes hors de Claude (données fictives, rien n'est enregistré). */
+(function () {
+  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  var BOOL = { disabled: 1, checked: 1, selected: 1, hidden: 1, readonly: 1, required: 1, multiple: 1, autofocus: 1 };
+  function lookup(expr, scopes) {
+    if (expr === 'true') return true;
+    if (expr === 'false') return false;
+    var parts = expr.split('.'), head = parts[0], base;
+    for (var i = scopes.length - 1; i >= 0; i--) { if (scopes[i] && Object.prototype.hasOwnProperty.call(scopes[i], head)) { base = scopes[i][head]; break; } }
+    for (var j = 1; j < parts.length && base != null; j++) base = base[parts[j]];
+    return base;
+  }
+  function single(v) { var m = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/.exec(v); return m ? m[1] : null; }
+  function interp(v, scopes) { return v.replace(HOLE, function (_, e) { var r = lookup(e, scopes); return r == null ? '' : String(r); }); }
+  function evtName(el, attr) {
+    var n = attr.slice(2);
+    if (n === 'change') {
+      var t = (el.getAttribute('type') || '').toLowerCase();
+      if (el.localName === 'textarea' || (el.localName === 'input' && ['checkbox', 'radio', 'file'].indexOf(t) < 0)) return 'input';
+    }
+    return n;
+  }
+  function build(node, scopes, parent, key) {
+    if (node.nodeType === 3) { parent.appendChild(document.createTextNode(node.nodeValue.indexOf('{{') >= 0 ? interp(node.nodeValue, scopes) : node.nodeValue)); return; }
+    if (node.nodeType !== 1) return;
+    var name = node.localName;
+    if (name === 'helmet') return;
+    if (name === 'x-dc') { kids(node, scopes, parent, key); return; }
+    if (name === 'sc-if') {
+      var e = single(node.getAttribute('value') || '');
+      if (e && lookup(e, scopes)) kids(node, scopes, parent, key);
+      return;
+    }
+    if (name === 'sc-for') {
+      var le = single(node.getAttribute('list') || ''), as = node.getAttribute('as') || 'item';
+      var list = le ? lookup(le, scopes) : null;
+      if (list && list.length) for (var i = 0; i < list.length; i++) { var sc = {}; sc[as] = list[i]; kids(node, scopes.concat([sc]), parent, key + '[' + i + ']'); }
+      return;
+    }
+    var el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(node.namespaceURI, node.tagName) : document.createElement(name);
+    el.setAttribute('data-k', key);
+    var valueProp;
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], an = at.name, av = at.value;
+      if (an.indexOf('hint-placeholder') === 0) continue;
+      var ex = single(av);
+      if (/^on[a-z]+$/.test(an)) {
+        var fn = ex ? lookup(ex, scopes) : null;
+        if (typeof fn === 'function') (function (f) { el.addEventListener(evtName(node, an), function (ev) { f(ev); }); })(fn);
+        continue;
+      }
+      var val = ex ? lookup(ex, scopes) : (av.indexOf('{{') >= 0 ? interp(av, scopes) : av);
+      if (BOOL[an]) { if (val && val !== 'false') el.setAttribute(an, ''); continue; }
+      if (an === 'value' && (name === 'input' || name === 'textarea' || name === 'select')) { valueProp = val == null ? '' : String(val); if (name === 'input') el.setAttribute('value', valueProp); continue; }
+      if (val == null || val === false) continue;
+      el.setAttributeNS(at.namespaceURI || null, an, String(val));
+    }
+    kids(node, scopes, el, key);
+    if (valueProp != null) el.value = valueProp;
+    parent.appendChild(el);
+  }
+  function kids(node, scopes, parent, key) {
+    var c = node.firstChild, i = 0;
+    while (c) { build(c, scopes, parent, key + '.' + (i++)); c = c.nextSibling; }
+  }
+  window.DCLogic = function DCLogic(props) { this.props = props || {}; };
+  window.DCLogic.prototype.setState = function (patch) {
+    var p = typeof patch === 'function' ? patch(this.state) : patch;
+    this.state = Object.assign({}, this.state, p);
+    if (this.__schedule) this.__schedule();
+  };
+  window.mountDC = function (Component, root, tpl) {
+    var comp = new Component({}), queued = false;
+    function render() {
+      queued = false;
+      var act = document.activeElement, ak = act && act.getAttribute && act.getAttribute('data-k'), ss = null, se = null;
+      try { if (ak && act.selectionStart != null) { ss = act.selectionStart; se = act.selectionEnd; } } catch (e) {}
+      var scrolls = {};
+      root.querySelectorAll('[data-k]').forEach(function (n) { if (n.scrollTop) scrolls[n.getAttribute('data-k')] = n.scrollTop; });
+      var frag = document.createDocumentFragment();
+      kids(tpl.content, [comp.renderVals()], frag, 'r');
+      root.replaceChildren(frag);
+      Object.keys(scrolls).forEach(function (k) { var n = root.querySelector('[data-k="' + k + '"]'); if (n) n.scrollTop = scrolls[k]; });
+      if (ak) { var n = root.querySelector('[data-k="' + ak + '"]'); if (n) { n.focus({ preventScroll: true }); try { if (ss != null) n.setSelectionRange(ss, se); } catch (e) {} } }
+    }
+    comp.__schedule = function () { if (!queued) { queued = true; Promise.resolve().then(render); } };
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
+    render();
+    return comp;
+  };
+})();
+
+</script>
+<script>
+
+class Component extends DCLogic {
+  state = {
+    view: 'cal', balId: 'b1', tab: 'infos', guest: false, type: 'Tous', zone: 'france', orgId: 'vl',
+    presence: { b1: 'going', b4: 'interested' }, follow: { vl: true, bt: true }, asked: {}, joined: {},
+    invites: [{ bal: 'b1', who: 'camille', what: 'Une valse', status: 'Acceptée' }],
+    pickFor: '', carnetBal: {}, visBalSet: {}, pres: 'cercle', presMode: 'auto', onSite: 'visible', search: true, carnet: 'cercle',
+    prep: 'Robes', photo: '', signalSent: false, toast: '',
+    q: '', circle: ['camille', 'theo', 'hugo', 'lea'], requested: {}, incomingReq: ['sofia'], entTab: 'cercle', salon: 'hist', draft: '', sent: { hist: [], dim: [] }, tray: '', mention: '', rideBal: '', rideFrom: 'Paris 15e', rideTime: '19:30', rideSeats: 2, extraRides: {}, sortieGo: {}
+  };
+
+  salonsData = {
+    hist: { name: 'Les Historiques', members: 18, desc: 'bals d’époque et costumes', messages: [
+      { who: 'camille', time: '14:02', text: 'Quelqu’un a une adresse pour louer une robe à crinoline avant le Bal Empire d’hiver ?', mention: 'b3' },
+      { who: 'lea', time: '14:10', text: 'Regarde dans Se préparer : une boutique à Versailles en loue pour la saison.' },
+      { who: 'theo', time: '14:31', text: 'Mes photos du Bal Empire de novembre :', tiles: true },
+      { who: 'hugo', time: '15:05', type: 'sortie', bal: 'b3', id: 'so1', base: 5 },
+      { who: 'lea', time: '15:20', type: 'ride', ride: 'r3', bal: 'b3', text: 'Je pars de Paris 11e, il me reste de la place :' }
+    ] },
+    dim: { name: 'Valse du dimanche', members: 9, desc: 'thés dansants et révisions de pas', messages: [
+      { who: 'sofia', time: 'hier', text: 'Qui serait partant pour réviser la valse à gauche dimanche ?' },
+      { who: 'julien', time: 'hier', text: 'Moi ! Salle habituelle, 15 h ?' }
+    ] }
+  };
+
+  directory = {
+    camille: { ctx: '4 bals en commun' }, theo: { ctx: '3 bals en commun' }, hugo: { ctx: '2 bals en commun' }, lea: { ctx: '2 bals en commun' },
+    ines: { ctx: 'Sceau · Bal d’automne' }, marc: { ctx: '2 bals en commun' }, sofia: { ctx: 'Membre depuis octobre' },
+    julien: { ctx: 'Membre depuis novembre' }, claire: { ctx: 'Organisatrice · Valse & Lumières' }, camilleb: { ctx: 'Membre depuis septembre' }
+  };
+
+  people = {
+    camille: { name: 'Camille R.', short: 'Camille', i: 'CR', c: '#6B3FA0' },
+    theo: { name: 'Théo M.', short: 'Théo', i: 'TM', c: '#1E6B45' },
+    hugo: { name: 'Hugo L.', short: 'Hugo', i: 'HL', c: '#9A4A00' },
+    lea: { name: 'Léa B.', short: 'Léa', i: 'LB', c: '#2B3FD6' },
+    ines: { name: 'Inès K.', short: 'Inès', i: 'IK', c: '#A0306B' },
+    marc: { name: 'Marc A.', short: 'Marc', i: 'MA', c: '#5B6070' },
+    sofia: { name: 'Sofia G.', short: 'Sofia', i: 'SG', c: '#7A4E14' },
+    julien: { name: 'Julien P.', short: 'Julien', i: 'JP', c: '#1D2BA3' },
+    claire: { name: 'Claire D.', short: 'Claire', i: 'CD', c: '#8C1D18' },
+    camilleb: { name: 'Camille B.', short: 'Camille', i: 'CB', c: '#3D5A80' }
+  };
+
+  orgs = {
+    vl: { id: 'vl', name: 'Valse & Lumières', city: 'Paris', about: 'Bals de valse viennoise dans de grands salons, orchestre live une fois par trimestre.', series: [{ name: 'Grand bal du Réveillon', ed: '8 éditions', rating: '★ 4,4' }, { name: 'Soirée valse du Marais', ed: 'Chaque mois', rating: 'Moins de 5 avis' }] },
+    bt: { id: 'bt', name: 'Bal des Tilleuls', city: 'Versailles', about: 'Bals traditionnels et bals masqués dans les Yvelines.', series: [{ name: 'Bal de la Saint-Nicolas', ed: '12 éditions', rating: '★ 4,6' }, { name: 'Bal de l’Épiphanie', ed: '3 éditions', rating: 'Moins de 5 avis' }] },
+    cr: { id: 'cr', name: 'Compagnie Révérence', city: 'Paris', about: 'Bals historiques : Empire, Régence, Second Empire. Costumes d’époque bienvenus.', series: [{ name: 'Bal Empire d’hiver', ed: '5 éditions', rating: '★ 4,8' }] },
+    cs: { id: 'cs', name: 'Cercle Strauss', city: 'Lyon', about: 'Association lyonnaise : thés dansants et grandes nuits de valse.', series: [{ name: 'Nuit de la valse', ed: '6 éditions', rating: '★ 4,7' }] }
+  };
+
+  bals = [
+    { id: 'b1', group: 'Cette semaine', day: 'VEN.', num: '11', mon: 'DÉC.', dateLong: 'Vendredi 11 décembre 2026', name: 'Bal de la Saint-Nicolas', edition: '12e édition', type: 'Traditionnel', org: 'bt', venue: 'Orangerie des Tilleuls', city: 'Versailles', zone: 'paris', hours: '20:30 – 02:00', from: '35 €', tarifs: [{ l: 'Prévente', p: '45 €' }, { l: 'Moins de 26 ans', p: '35 €' }, { l: 'Sur place', p: '50 €' }], places: 'Dernières places', tone: 'warn', ratingShown: true, rating: '4,6', count: '23 avis', friends: ['camille', 'theo'], friendsText: 'Camille et Théo y vont', dress: 'Tenue de soirée', desc: 'Le bal d’avant les fêtes : valses, quadrilles et une pause vin chaud à minuit, dans l’orangerie chauffée.', playlist: true, rides: ['r1', 'r2'] },
+    { id: 'b2', group: 'Cette semaine', day: 'SAM.', num: '12', mon: 'DÉC.', dateLong: 'Samedi 12 décembre 2026', name: 'Soirée valse du Marais', edition: 'chaque mois', type: 'Social', org: 'vl', venue: 'Atelier du Marais', city: 'Paris 4e', zone: 'paris', hours: '20:00 – 00:30', from: '20 €', tarifs: [{ l: 'Entrée', p: '20 €' }], places: 'Places disponibles', tone: 'ok', ratingShown: false, rating: '', count: '3 avis', friends: ['hugo'], friendsText: 'Hugo y va', dress: 'Tenue de ville soignée', desc: 'Une soirée détendue pour valser entre amis, débutants bienvenus. Initiation de 20 h à 20 h 30.', playlist: false, rides: [] },
+    { id: 'b3', group: 'Plus tard en décembre', day: 'SAM.', num: '19', mon: 'DÉC.', dateLong: 'Samedi 19 décembre 2026', name: 'Bal Empire d’hiver', edition: '5e édition', type: 'Historique', org: 'cr', venue: 'Hôtel des Prés', city: 'Paris 6e', zone: 'paris', hours: '20:00 – 01:00', from: '55 €', tarifs: [{ l: 'Plein tarif', p: '65 €' }, { l: 'Moins de 26 ans', p: '55 €' }], places: 'Places disponibles', tone: 'ok', ratingShown: true, rating: '4,8', count: '31 avis', friends: ['lea'], friendsText: 'Léa y va', dress: 'Costume d’époque conseillé', desc: 'Contredanses et valses du Premier Empire, avec une initiation en début de soirée.', playlist: true, rides: ['r3'] },
+    { id: 'b4', group: 'Plus tard en décembre', day: 'JEU.', num: '31', mon: 'DÉC.', dateLong: 'Jeudi 31 décembre 2026', name: 'Grand bal du Réveillon', edition: '8e édition', type: 'Gala', org: 'vl', venue: 'Salons de la Rotonde', city: 'Paris 8e', zone: 'paris', hours: '21:00 – 05:00', from: '120 €', tarifs: [{ l: 'Dîner et bal', p: '190 €' }, { l: 'Bal seul', p: '120 €' }], places: 'Complet', tone: 'full', ratingShown: true, rating: '4,4', count: '12 avis', friends: ['camille', 'hugo'], friendsText: 'Camille et Hugo y vont', dress: 'White tie', desc: 'Dîner, ouverture du bal et valses jusqu’à l’aube pour passer en 2027.', playlist: false, rides: [] },
+    { id: 'b5', group: 'Janvier 2027', day: 'SAM.', num: '9', mon: 'JANV.', dateLong: 'Samedi 9 janvier 2027', name: 'Bal de l’Épiphanie', edition: '3e édition', type: 'Traditionnel', org: 'bt', venue: 'Orangerie des Tilleuls', city: 'Versailles', zone: 'paris', hours: '20:30 – 02:00', from: '35 €', tarifs: [{ l: 'Prévente', p: '35 €' }, { l: 'Sur place', p: '40 €' }], places: 'Places disponibles', tone: 'ok', ratingShown: false, rating: '', count: '4 avis', friends: [], friendsText: '', dress: 'Tenue de soirée', desc: 'Galette à minuit : la fève ouvre la dernière valse.', playlist: false, rides: [] },
+    { id: 'b6', group: 'Janvier 2027', day: 'SAM.', num: '16', mon: 'JANV.', dateLong: 'Samedi 16 janvier 2027', name: 'Nuit de la valse', edition: '6e édition', type: 'Gala', org: 'cs', venue: 'Palais de la Bourse', city: 'Lyon', zone: 'france', hours: '21:00 – 04:00', from: '45 €', tarifs: [{ l: 'Plein tarif', p: '45 €' }], places: 'Places disponibles', tone: 'ok', ratingShown: true, rating: '4,7', count: '18 avis', friends: [], friendsText: '', dress: 'Tenue de gala', desc: 'Sept heures de valse non-stop, de la lente à la viennoise.', playlist: true, rides: [] }
+  ];
+
+  rideList = {
+    r1: { who: 'Camille R.', i: 'CR', c: '#6B3FA0', from: 'Départ Paris 15e · 19:30', seats: '2 places', fromPlace: 'Paris 15e', time: '19:30', seatsN: 2 },
+    r2: { who: 'Marc A.', i: 'MA', c: '#5B6070', from: 'Départ Saint-Germain-en-Laye · 19:45', seats: '1 place', fromPlace: 'Saint-Germain-en-Laye', time: '19:45', seatsN: 1 },
+    r3: { who: 'Léa B.', i: 'LB', c: '#2B3FD6', from: 'Départ Paris 11e · 19:15', seats: '3 places', fromPlace: 'Paris 11e', time: '19:15', seatsN: 3 }
+  };
+
+  tracks = [
+    { id: 't1', time: '20:45', title: 'Le Beau Danube bleu', by: 'J. Strauss II', dance: 'Valse viennoise' },
+    { id: 't2', time: '21:00', title: 'Valse n° 2', by: 'D. Chostakovitch', dance: 'Valse lente' },
+    { id: 't3', time: '21:15', title: 'Roses du Sud', by: 'J. Strauss II', dance: 'Valse viennoise' },
+    { id: 't4', time: '21:30', title: 'Valse des fleurs', by: 'P. I. Tchaïkovski', dance: 'Valse' }
+  ];
+
+  reviews = [
+    { sig: 'Camille R.', ed: 'Édition 2025', stars: '★★★★★', text: 'Orchestre superbe, parquet impeccable. Un peu d’attente au vestiaire vers 2 h.', reply: '' },
+    { sig: 'M. D.', ed: 'Édition 2025', stars: '★★★★☆', text: 'Très belle salle ; le buffet était un peu juste vers minuit.', reply: 'Merci, nous doublons le buffet cette année.' },
+    { sig: 'Anonyme', ed: 'Édition 2024', stars: '★★★★☆', text: 'Ambiance chaleureuse, idéal pour un premier grand bal.', reply: '' }
+  ];
+
+  prepData = {
+    'Robes': [['Location de robes de bal', 'Paris 9e'], ['Robes sur mesure', 'Paris 17e'], ['Robes d’époque et crinolines', 'Versailles']],
+    'Smokings': [['Location de smokings', 'Paris 2e'], ['Smokings sur mesure', 'Paris 8e'], ['Retouches express', 'Paris 11e']],
+    'White tie': [['Habit queue-de-pie en location', 'Paris 8e'], ['Gilets et nœuds blancs', 'Paris 6e'], ['Gants et accessoires', 'Paris 1er']],
+    'Chaussures': [['Chaussures de danse en cuir', 'Paris 10e'], ['Escarpins de bal', 'Paris 6e'], ['Semelles daim et entretien', 'Paris 15e']]
+  };
+
+  flash(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), flash = (m) => this.flash(m), P = this.people, O = this.orgs;
+    const member = !s.guest;
+    const tones = { ok: ['#E3F3EA', '#1E6B45'], warn: ['#FFF1E2', '#8A3F00'], full: ['#FDECEC', '#A01D1D'] };
+    const chip = (on) => ({ bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#15171F', bd: on ? '#2B3FD6' : '#D9D7E3' });
+    const needAccount = () => flash('Crée un compte gratuit (18 ans et plus) pour cela');
+    const setPres = (id, val) => {
+      if (!member) return needAccount();
+      const cur = s.presence[id];
+      const next = cur === val ? '' : val;
+      set({ presence: Object.assign({}, s.presence, { [id]: next }) });
+      flash(next === 'going' ? 'Ajouté à Mes bals : j’y vais' : next === 'interested' ? 'Noté : intéressé·e' : 'Retiré de Mes bals');
+    };
+    const openBal = (b) => set({ view: 'bal', balId: b.id, tab: 'infos', pickFor: '' });
+    const row = (b) => {
+      const p = s.presence[b.id] || '', t = tones[b.tone];
+      return Object.assign({}, b, {
+        orgName: O[b.org].name, pBg: t[0], pFg: t[1], ratingHidden: !b.ratingShown,
+        friendList: b.friends.map((k) => P[k]), showFriends: member && b.friends.length > 0,
+        open: () => openBal(b),
+        interest: () => setPres(b.id, 'interested'), go: () => setPres(b.id, 'going'),
+        iOn: p === 'interested' ? 'true' : 'false', gOn: p === 'going' ? 'true' : 'false',
+        iBg: p === 'interested' ? '#15171F' : '#FFFFFF', iFg: p === 'interested' ? '#FFFFFF' : '#15171F', iBd: p === 'interested' ? '#15171F' : '#D9D7E3',
+        gBg: p === 'going' ? '#2B3FD6' : '#FFFFFF', gFg: p === 'going' ? '#FFFFFF' : '#2B3FD6',
+        status: p === 'going' ? 'J’y vais' : 'Intéressé·e'
+      });
+    };
+    const match = (b) => (s.type === 'Tous' || b.type === s.type) && (s.zone === 'france' || b.zone === 'paris');
+    const groups = ['Cette semaine', 'Plus tard en décembre', 'Janvier 2027'].map((g) => {
+      const items = this.bals.filter((b) => b.group === g && match(b)).map(row);
+      return { title: g, items, has: items.length > 0 };
+    });
+    const go = (v) => () => set({ view: v, pickFor: '' });
+    const navDefs = [['cal', 'Calendrier'], ['prep', 'Se préparer'], ['ent', 'Entourage'], ['mes', 'Mes bals'], ['reg', 'Confidentialité']];
+    const badgeCount = member ? s.incomingReq.length : 0;
+    const norm = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const memberRow = (k) => {
+      const inC = s.circle.indexOf(k) >= 0, req = !!s.requested[k];
+      return Object.assign({}, P[k], {
+        ctx: (inC ? 'Cercle · ' : '') + this.directory[k].ctx,
+        label: inC ? 'Dans ton cercle' : req ? 'Demande envoyée' : 'Ajouter à mon cercle',
+        bg: inC || req ? '#FFFFFF' : '#2B3FD6', fg: inC ? '#1E6B45' : req ? '#5B6070' : '#FFFFFF', bd: inC ? '#BFE3CE' : req ? '#D9D7E3' : '#2B3FD6',
+        act: () => {
+          if (inC) return flash(P[k].short + ' est déjà dans ton cercle');
+          if (req) return flash('Demande en attente : ' + P[k].short + ' doit accepter');
+          set({ requested: Object.assign({}, s.requested, { [k]: true }) }); flash('Demande envoyée à ' + P[k].name);
+        },
+        more: () => flash('Bloquer ou signaler ' + P[k].name + ' (démo)')
+      });
+    };
+    const sd = this.salonsData[s.salon];
+    const balById = (id) => this.bals.find((b) => b.id === id);
+    const salonGoing = { b1: 3, b2: 1, b3: 5, b4: 2, b5: 0, b6: 1 };
+    const rideById = (id) => { if (this.rideList[id]) return this.rideList[id]; let f = null; Object.keys(s.extraRides).forEach((k) => s.extraRides[k].forEach((r) => { if (r.id === id) f = r; })); return f; };
+    const push = (m, extra) => set(Object.assign({ sent: Object.assign({}, s.sent, { [s.salon]: s.sent[s.salon].concat([Object.assign({ who: 'me', time: 'à l’instant' }, m)]) }), draft: '', tray: '', mention: '' }, extra || {}));
+    const sendMsg = () => { const t = s.draft.trim(); if (!t) return; push({ text: t, mention: s.mention }); };
+    const short = (b) => b.day.toLowerCase() + ' ' + b.num + ' ' + b.mon.toLowerCase();
+    const msgs = sd.messages.concat(s.sent[s.salon]).map((m) => {
+      const mine = m.who === 'me', p = mine ? { name: 'Toi', i: 'AM', c: '#15171F' } : P[m.who];
+      const b = m.bal ? balById(m.bal) : null, mb = m.mention ? balById(m.mention) : null;
+      const o = { name: p.name, i: p.i, c: p.c, time: m.time, text: m.text || '', hasText: !!m.text, tiles: !!m.tiles, img: m.img || '', hasImg: !!m.img, mine, other: !mine,
+        align: mine ? 'flex-end' : 'flex-start', dir: mine ? 'row-reverse' : 'row', items: mine ? 'flex-end' : 'flex-start',
+        bBg: mine ? '#2B3FD6' : '#F1F0F5', bFg: mine ? '#FFFFFF' : '#15171F', radius: mine ? '16px 4px 16px 16px' : '4px 16px 16px 16px',
+        hasMention: !!mb, mName: mb ? mb.name : '', mDate: mb ? short(mb) : '', mOpen: () => { if (mb) openBal(mb); },
+        isBal: m.type === 'bal', isRide: m.type === 'ride', isSortie: m.type === 'sortie',
+        report: () => flash('Message signalé à la modération (démo)') };
+      if (b) {
+        const r = row(b);
+        Object.assign(o, { bDay: b.day, bNum: b.num, bMon: b.mon, bName: b.name, bWhere: b.venue + ', ' + b.city, bFrom: b.from, bPlaces: b.places, pFg: r.pFg,
+          bGoing: salonGoing[b.id] ? salonGoing[b.id] + ' membre' + (salonGoing[b.id] > 1 ? 's' : '') + ' du salon y vont' : 'Personne du salon pour l’instant',
+          go: r.go, gBg: r.gBg, gFg: r.gFg, open: () => openBal(b) });
+      }
+      if (m.type === 'ride') {
+        const rd = rideById(m.ride), on = !!s.joined[m.ride], left = rd.seatsN - (on ? 1 : 0);
+        Object.assign(o, { rBal: b.name + ' · ' + short(b), rFrom: rd.fromPlace, rTime: rd.time, rLeft: left + ' place' + (left > 1 ? 's' : '') + ' libre' + (left > 1 ? 's' : ''),
+          rLabel: mine ? 'Ton trajet' : on ? 'Place demandée' : 'Demander une place', rBg: on || mine ? '#FFFFFF' : '#2B3FD6', rFg: on || mine ? '#2B3FD6' : '#FFFFFF',
+          rTake: () => { if (mine) return flash('C’est ton trajet : tu verras les demandes ici'); set({ joined: Object.assign({}, s.joined, { [m.ride]: !on }) }); flash(on ? 'Demande annulée' : 'Demande envoyée à ' + rd.who); } });
+      }
+      if (m.type === 'sortie') {
+        const on = !!s.sortieGo[m.id], n = (m.base || 0) + (on ? 1 : 0);
+        Object.assign(o, { sDate: short(b), sBal: b.name, sCount: n + ' membre' + (n > 1 ? 's' : '') + ' du salon ' + (n > 1 ? 'viennent' : 'vient'), sLabel: on ? 'Je viens ✓' : 'Je viens', sBg: on ? '#15171F' : '#FFFFFF', sFg: on ? '#FFFFFF' : '#1D2BA3',
+          sToggle: () => { set({ sortieGo: Object.assign({}, s.sortieGo, { [m.id]: !on }) }); if (!on && !s.presence[b.id]) setPres(b.id, 'going'); flash(on ? 'Tu ne viens plus' : 'Noté ! Ajouté aussi à Mes bals'); } });
+      }
+      return o;
+    });
+    const salonList = Object.keys(this.salonsData).map((k) => { const d = this.salonsData[k], on = s.salon === k; return { name: d.name, meta: d.members + ' membres · ' + d.desc, pick: () => set({ salon: k, draft: '', tray: '', mention: '' }), bg: on ? '#15171F' : '#FFFFFF', fg: on ? '#FFFFFF' : '#15171F', bd: on ? '#15171F' : '#E7E5EE', sub: on ? '#C9CFF5' : '#5B6070' }; });
+    const upcomingBals = this.bals;
+    const tok = /#([^#]*)$/.exec(s.draft);
+    const suggestBals = tok ? upcomingBals.filter((b) => norm(b.name).indexOf(norm(tok[1].trim())) >= 0).slice(0, 4).map((b) => Object.assign({}, b, { pick: () => set({ draft: s.draft.replace(/#[^#]*$/, b.name + ' '), mention: b.id }) })) : [];
+    const pickBal = (b) => {
+      if (s.tray === 'bal') return push({ type: 'bal', bal: b.id });
+      if (s.tray === 'sortie') { push({ type: 'sortie', bal: b.id, id: 'so' + Date.now(), base: 0 }); return; }
+      if (s.tray === 'ride') set({ tray: 'rideForm', rideBal: b.id });
+    };
+    const trayBals = upcomingBals.map((b) => Object.assign({}, b, { pick: () => pickBal(b) }));
+    const publishRide = () => {
+      const b = balById(s.rideBal); if (!b) return;
+      const id = 'x' + Date.now();
+      const ride = { id, who: 'Alex M.', i: 'AM', c: '#15171F', from: 'Départ ' + s.rideFrom + ' · ' + s.rideTime, seats: s.rideSeats + ' place' + (s.rideSeats > 1 ? 's' : ''), fromPlace: s.rideFrom, time: s.rideTime, seatsN: s.rideSeats };
+      const ex = Object.assign({}, s.extraRides, { [b.id]: (s.extraRides[b.id] || []).concat([ride]) });
+      push({ type: 'ride', ride: id, bal: b.id }, { extraRides: ex });
+      flash('Covoiturage publié dans le salon et sur la page du bal');
+    };
+    const qn = norm(s.q.trim());
+    const results = qn ? Object.keys(this.directory).filter((k) => norm(P[k].name).indexOf(qn) >= 0).map(memberRow) : [];
+    const suggestions = ['ines', 'marc'].map(memberRow);
+    const circleRows = s.circle.map((k) => Object.assign({}, P[k], { ctx: this.directory[k].ctx, remove: () => { set({ circle: s.circle.filter((x) => x !== k) }); flash(P[k].short + ' a été retiré·e de ton cercle'); } }));
+    const incomingRows = s.incomingReq.map((k) => Object.assign({}, P[k], {
+      ctx: this.directory[k].ctx,
+      accept: () => { set({ incomingReq: s.incomingReq.filter((x) => x !== k), circle: s.circle.concat([k]) }); flash(P[k].short + ' a rejoint ton cercle'); },
+      refuse: () => { set({ incomingReq: s.incomingReq.filter((x) => x !== k) }); flash('Demande refusée. Aucune relance possible.'); }
+    }));
+    const nav = navDefs.map((d) => ({ label: d[1], go: go(d[0]), bg: s.view === d[0] ? '#15171F' : 'transparent', fg: s.view === d[0] ? '#FFFFFF' : '#15171F', hasBadge: d[0] === 'ent' && badgeCount > 0, badge: String(badgeCount) }));
+    const entTabs = [['cercle', 'Cercle'], ['salons', 'Salons'], ['orgs', 'Organisations suivies']].map((d) => ({ label: d[1], on: s.entTab === d[0] ? 'true' : 'false', pick: () => set({ entTab: d[0] }), fg: s.entTab === d[0] ? '#15171F' : '#5B6070', line: s.entTab === d[0] ? '#2B3FD6' : 'transparent', hasBadge: d[0] === 'cercle' && badgeCount > 0, badge: String(badgeCount) }));
+    const orgRowOf = (o) => {
+      const on = !!s.follow[o.id];
+      return Object.assign({}, o, {
+        open: () => set({ view: 'org', orgId: o.id }),
+        follow: () => { if (!member) return needAccount(); set({ follow: Object.assign({}, s.follow, { [o.id]: !on }) }); flash(on ? 'Tu ne suis plus ' + o.name : 'Tu suis ' + o.name); },
+        fLabel: on ? 'Suivie' : 'Suivre', fBg: on ? '#2B3FD6' : '#FFFFFF', fFg: on ? '#FFFFFF' : '#2B3FD6'
+      });
+    };
+    const bal = this.bals.find((b) => b.id === s.balId) || this.bals[0];
+    const balRow = row(bal);
+    const org = O[s.orgId] || O.vl;
+
+    const tabDefs = [['infos', 'Infos'], ['qui', 'Qui y va'], ['carnet', 'Carnet de bal']];
+    const nRides = bal.rides.length + (s.extraRides[bal.id] || []).length;
+    if (nRides) tabDefs.push(['covoit', 'Covoiturage · ' + nRides]);
+    if (bal.playlist) tabDefs.push(['playlist', 'Playlist']);
+    tabDefs.push(['avis', 'Avis'], ['galerie', 'Galerie']);
+    const tabs = tabDefs.map((d) => ({ label: d[1], on: s.tab === d[0] ? 'true' : 'false', pick: () => set({ tab: d[0], pickFor: '' }), fg: s.tab === d[0] ? '#15171F' : '#5B6070', line: s.tab === d[0] ? '#2B3FD6' : 'transparent' }));
+
+    const visCur = s.visBalSet[bal.id] || s.pres;
+    const visBal = [['tous', 'Tout le monde'], ['cercle', 'Mon cercle'], ['personne', 'Personne']].map((d) => Object.assign({ label: d[1], pick: () => { if (!member) return needAccount(); set({ visBalSet: Object.assign({}, s.visBalSet, { [bal.id]: d[0] }) }); flash('Pour ce bal, visible par : ' + d[1].toLowerCase()); } }, chip(visCur === d[0])));
+
+    const others = ['camille', 'theo', 'hugo', 'lea'].filter((k) => bal.friends.indexOf(k) < 0);
+    const askList = others.map((k) => Object.assign({}, P[k], { label: s.asked[bal.id + k] ? 'Demandé' : 'Tu y vas ?', ask: () => { if (s.asked[bal.id + k]) return; set({ asked: Object.assign({}, s.asked, { [bal.id + k]: true }) }); flash(P[k].short + ' recevra ta question'); } }));
+
+    const balInv = s.invites.filter((v) => v.bal === bal.id);
+    const pending = balInv.filter((v) => v.status === 'En attente').length;
+    const stCol = (st) => (st === 'Acceptée' ? ['#E3F3EA', '#1E6B45'] : ['#FFF6DE', '#6E4F00']);
+    const balDances = balInv.map((v) => ({ who: P[v.who].name, what: v.what, status: v.status, sBg: stCol(v.status)[0], sFg: stCol(v.status)[1] }));
+    const track = this.tracks.find((t) => t.id === s.pickFor);
+    const eligible = ['camille', 'theo', 'hugo', 'lea', 'ines'].map((k) => {
+      const busy = balInv.some((v) => v.who === k);
+      return Object.assign({}, P[k], {
+        tag: busy ? 'déjà invité·e' : (k === 'ines' ? 'sceau' : 'cercle'), off: busy, fg: busy ? '#8A8E9C' : '#15171F',
+        pick: () => {
+          if (busy) return;
+          if (pending >= 10) return flash('Limite de 10 invitations en attente atteinte pour ce bal');
+          const what = track ? track.title + (track.time ? ' · vers ' + track.time : '') : 'Une valse';
+          set({ invites: s.invites.concat([{ bal: bal.id, who: k, what, status: 'En attente' }]), pickFor: '' });
+          flash('Invitation envoyée à ' + P[k].short);
+        }
+      });
+    });
+    const carnetCur = s.carnetBal[bal.id] || s.carnet;
+    const carnetDefs = [['ferme', 'Fermé', 'Personne ne peut m’inviter'], ['cercle', 'Cercle et sceaux', 'Mon cercle et les personnes avec qui j’ai un sceau'], ['tous', 'Tous les participants', 'Toute personne présente à ce bal']];
+    const optOf = (cur, pick) => (d) => { const on = cur === d[0]; return { label: d[1], sub: d[2], pick: () => pick(d), bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#15171F', bd: on ? '#2B3FD6' : '#D9D7E3', sfg: on ? '#E3E7FF' : '#5B6070' }; };
+    const carnetOpts = carnetDefs.map(optOf(carnetCur, (d) => { set({ carnetBal: Object.assign({}, s.carnetBal, { [bal.id]: d[0] }) }); flash('Carnet pour ce bal : ' + d[1].toLowerCase()); }));
+    const checkOpts = [['auto', 'Automatique', 'Par défaut. 10 min après le début du bal, puis toutes les heures jusqu’à la fin si tu n’es pas encore là, et dès que tu ouvres l’app pendant le bal. S’arrête dès que ta présence est vérifiée.'], ['manual', 'Moi-même, sur place', 'Rien en arrière-plan : tu appuies sur « J’y suis » dans l’application une fois au bal.']].map(optOf(s.presMode, (d) => { set({ presMode: d[0] }); flash(d[0] === 'auto' ? 'Vérification automatique activée' : 'Vérification manuelle activée'); }));
+    const onSiteOpts = [['visible', 'Visible des participants présents', 'Par défaut. Les participants présents te voient dans la liste du bal et peuvent t’inviter si ton carnet leur est ouvert.'], ['hidden', 'Invisible', 'Tu n’apparais à personne, même à ton cercle, mais tu vois les autres et tu restes compté·e parmi les présents. Une invitation que tu envoies te fait connaître de la personne invitée.']].map(optOf(s.onSite, (d) => { set({ onSite: d[0] }); flash(d[0] === 'hidden' ? 'Sur place, tu n’apparais à personne' : 'Sur place, les participants présents te voient'); }));
+    const carnetDefault = carnetDefs.map(optOf(s.carnet, (d) => { set({ carnet: d[0] }); flash('Par défaut : ' + d[1].toLowerCase()); }));
+    const presOpts = [['tous', 'Tout le monde', 'Les membres connectés, jamais les visiteurs ni Google'], ['cercle', 'Mon cercle', 'Réglage par défaut'], ['personne', 'Personne', 'Je reste discret·e']].map(optOf(s.pres, (d) => { set({ pres: d[0] }); flash('Présence visible par : ' + d[1].toLowerCase()); }));
+    const tracks = this.tracks.map((t, i) => Object.assign({}, t, { num: String(i + 1), when: t.time ? ' · vers ' + t.time : '', pick: () => { if (!member) return needAccount(); set({ tab: 'carnet', pickFor: t.id }); } }));
+    const rides = bal.rides.map((id) => this.rideList[id]).concat(s.extraRides[bal.id] || []).map((r0) => { const id = r0.id || Object.keys(this.rideList).find((k) => this.rideList[k] === r0); const r = r0, on = !!s.joined[id]; return Object.assign({}, r, { label: r.who === 'Alex M.' ? 'Ton trajet' : on ? 'Demande envoyée' : 'Demander une place', bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2B3FD6', toggle: () => { if (!member) return needAccount(); set({ joined: Object.assign({}, s.joined, { [id]: !on }) }); flash(on ? 'Demande annulée' : 'Demande envoyée à ' + r.who); } }); });
+    const criteria = [['Musique', 4.7], ['Ambiance', 4.8], ['Lieu', 4.5], ['Organisation', 4.4], ['Rapport qualité-prix', 4.3]].map((c) => ({ label: c[0], val: String(c[1]).replace('.', ','), w: Math.round(c[1] / 5 * 100) + '%' }));
+    const reviews = this.reviews.map((r) => Object.assign({}, r, { hasReply: !!r.reply }));
+
+    const mine = this.bals.filter((b) => s.presence[b.id]).map(row);
+    const allDances = s.invites.map((v) => { const b = this.bals.find((x) => x.id === v.bal); return { who: P[v.who].name, what: v.what, balName: b ? b.name : '', status: v.status, sBg: stCol(v.status)[0], sFg: stCol(v.status)[1] }; });
+    const circleMonth = [
+      { k: 'camille', what: 'Bal de la Saint-Nicolas, Réveillon', b: 'b1' },
+      { k: 'hugo', what: 'Soirée valse du Marais', b: 'b2' },
+      { k: 'lea', what: 'Bal Empire d’hiver', b: 'b3' }
+    ].map((x) => Object.assign({}, P[x.k], { what: x.what, open: () => openBal(this.bals.find((b) => b.id === x.b)) }));
+    const prepCats = Object.keys(this.prepData).map((k) => Object.assign({ label: k, pick: () => set({ prep: k }) }, chip(s.prep === k)));
+    const tints = ['#DCE0FA', '#ECE8DF', '#C9CFF5'];
+    const partners = this.prepData[s.prep].map((p, i) => ({ what: p[0], where: p[1], tint: tints[i % 3] }));
+    const onPhoto = (e) => { const f = e && e.target && e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { this.setState({ photo: String(r.result) }); this.flash('Photo de profil mise à jour'); }; r.readAsDataURL(f); };
+
+    return {
+      isMember: member, isGuest: !member,
+      demoM: { bg: member ? '#15171F' : 'transparent', fg: member ? '#FFFFFF' : '#15171F' },
+      demoG: { bg: member ? 'transparent' : '#15171F', fg: member ? '#15171F' : '#FFFFFF' },
+      asMember: () => set({ guest: false }), asGuest: () => set({ guest: true }),
+      login: () => flash('Inscription : 18 ans et plus, date de naissance demandée (démo)'),
+      nav, goCal: go('cal'), goMes: go('mes'), goSignal: () => set({ view: 'signal', signalSent: false }),
+      vEnt: s.view === 'ent', entTabs,
+      salon: sd, salonList, msgs, draft: s.draft, sendMsg,
+      toggleTray: () => set({ tray: s.tray ? '' : 'menu' }), trayBtnBg: s.tray ? '#15171F' : '#F1F2FD', trayBtnFg: s.tray ? '#FFFFFF' : '#2B3FD6',
+      trayMenu: s.tray === 'menu', trayPick: s.tray === 'bal' || s.tray === 'ride' || s.tray === 'sortie', trayRideForm: s.tray === 'rideForm',
+      trayBal: () => set({ tray: 'bal' }), trayRide: () => set({ tray: 'ride' }), traySortie: () => set({ tray: 'sortie' }),
+      trayTitle: s.tray === 'bal' ? 'Quel bal partager ?' : s.tray === 'ride' ? 'Covoiturage pour quel bal ?' : 'Sortie du salon : quel bal ?',
+      trayBals, suggestBals, hasSuggest: suggestBals.length > 0,
+      rideBalName: s.rideBal ? balById(s.rideBal).name : '', rideFrom: s.rideFrom, rideTime: s.rideTime,
+      onRideFrom: (e) => set({ rideFrom: e && e.target ? e.target.value : '' }), onRideTime: (e) => set({ rideTime: e && e.target ? e.target.value : '' }),
+      seatOpts: [1, 2, 3, 4].map((n) => Object.assign({ label: String(n), pick: () => set({ rideSeats: n }) }, chip(s.rideSeats === n))), publishRide,
+      onDraft: (e) => set({ draft: e && e.target ? e.target.value : '' }),
+      onDraftKey: (e) => { if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); sendMsg(); } },
+      onSalonPhoto: (e) => { const f = e && e.target && e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const cur = this.state; this.setState({ sent: Object.assign({}, cur.sent, { [cur.salon]: cur.sent[cur.salon].concat([{ who: 'me', time: 'à l’instant', img: String(r.result) }]) }) }); }; r.readAsDataURL(f); }, eCercle: member && s.entTab === 'cercle', eSalons: member && s.entTab === 'salons', eOrgs: member && s.entTab === 'orgs', goEnt: () => set({ view: 'ent', entTab: 'cercle' }), q: s.q, onSearch: (e) => set({ q: e && e.target ? e.target.value : '' }),
+      qEmpty: !qn, qFilled: !!qn, results, noResults: !!qn && results.length === 0, suggestions,
+      circleRows, circleCount: s.circle.length, incomingRows, hasIncoming: incomingRows.length > 0,
+      goReg: go('reg'),
+      vCal: s.view === 'cal', vBal: s.view === 'bal', vOrg: s.view === 'org', vMes: s.view === 'mes', vReg: s.view === 'reg', vPrep: s.view === 'prep', vSignal: s.view === 'signal',
+      zones: [['paris', 'Paris et alentours'], ['france', 'Toute la France']].map((z) => ({ label: z[1], pick: () => set({ zone: z[0] }), bg: s.zone === z[0] ? '#15171F' : 'transparent', fg: s.zone === z[0] ? '#FFFFFF' : '#15171F' })),
+      types: ['Tous', 'Traditionnel', 'Historique', 'Gala', 'Social'].map((t) => Object.assign({ label: t, pick: () => set({ type: t }) }, chip(s.type === t))),
+      groups, circleMonth,
+      orgList: Object.keys(O).map((k) => orgRowOf(O[k])),
+      bal: Object.assign({}, balRow), balRow, openBalOrg: () => set({ view: 'org', orgId: bal.org }),
+      tabs, tInfos: s.tab === 'infos', tQui: s.tab === 'qui', tCarnet: s.tab === 'carnet', tCovoit: s.tab === 'covoit', tPlaylist: s.tab === 'playlist', tAvis: s.tab === 'avis', tGalerie: s.tab === 'galerie',
+      visBal, noRides: bal.rides.length + (s.extraRides[bal.id] || []).length === 0,
+      proposeRide: () => (member ? flash('Proposer un trajet : départ, heure, places (démo)') : needAccount()),
+      balFriends: bal.friends.map((k) => P[k]), balNoFriends: bal.friends.length === 0, askList,
+      pickValse: () => set({ pickFor: 'valse' }), picking: !!s.pickFor, cancelPick: () => set({ pickFor: '' }),
+      pickTitle: track ? 'Avec qui pour « ' + track.title + ' »' + (track.time ? ' (vers ' + track.time + ')' : '') + ' ?' : 'Avec qui veux-tu réserver une valse ?',
+      eligible, pendingText: pending + ' invitation' + (pending > 1 ? 's' : '') + ' en attente sur 10 pour ce bal',
+      balPlaylist: bal.playlist, tracks, carnetOpts, balDances, noBalDances: balDances.length === 0,
+      rides, criteria, reviews,
+      askRemoval: () => flash('Demande envoyée : examen rapide, la photo reste visible pendant l’examen'),
+      org, orgRow: orgRowOf(org), orgBals: this.bals.filter((b) => b.org === org.id).map(row),
+      photo: s.photo, hasPhoto: !!s.photo, noPhoto: !s.photo, onPhoto,
+      mine, noMine: mine.length === 0, allDances, noDances: allDances.length === 0,
+      seals: [{ name: 'Inès K.', bal: 'Bal d’automne', date: '17 oct.', photo: true }, { name: 'Hugo L.', bal: 'Bal Empire', date: '21 nov.', photo: false }, { name: 'Camille R.', bal: 'Bal d’automne', date: '17 oct.', photo: true }],
+      history: [['Bal Empire', '21 nov.', 'Présence vérifiée'], ['Soirée valse du Marais', '14 nov.', 'Déclaré « j’y étais »'], ['Bal d’automne', '17 oct.', 'Présence vérifiée']].map((h) => ({ name: h[0], date: h[1], status: h[2], bg: h[2] === 'Présence vérifiée' ? '#E3F3EA' : '#F1F0F5', fg: h[2] === 'Présence vérifiée' ? '#1E6B45' : '#5B6070' })),
+      presOpts, carnetDefault, checkOpts, onSiteOpts,
+      toggleSearch: () => set({ search: !s.search }), searchOn: s.search ? 'true' : 'false', searchJ: s.search ? 'flex-end' : 'flex-start', searchBg: s.search ? '#2B3FD6' : '#B9BCC8',
+      prepCats, partners,
+      createSalon: () => (member ? flash('Créer un salon : nom, description, membres (démo)') : needAccount()),
+      openB3: () => openBal(this.bals[2]),
+      signalForm: !s.signalSent, signalDone: s.signalSent,
+      sendSignal: () => { if (!member) return needAccount(); set({ signalSent: true }); },
+      toast: s.toast, hasToast: !!s.toast
+    };
+  }
+}
+
+window.__comp = mountDC(Component, document.getElementById("root"), document.getElementById("tpl"));
+</script>
+</body>
+</html>

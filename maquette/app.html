@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballroom — application le soir du bal (piste A, claire)</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B3FD6}a:hover{color:#1D2BA3}
+button{cursor:pointer;font-family:Inter,system-ui,sans-serif}
+</style>
+<style>html,body{background:#E9E7EF}body{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 12px 40px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}.bk{align-self:center;color:#5B6070;font-size:13px;text-decoration:none}.ph{width:390px;height:844px;border-radius:46px;overflow:hidden;box-shadow:0 0 0 10px #111,0 24px 60px rgba(0,0,0,.35);flex:none}</style>
+</head>
+<body>
+<a class="bk" href="index.html">← Toutes les maquettes</a><div class="ph" id="root"></div>
+<template id="tpl">
+
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F6F5F2; font-family: Inter, system-ui, sans-serif; color: #15171F">
+
+<!-- ===== ÉCRANS À ONGLETS ===== -->
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column">
+<div style="flex: 1; min-height: 0; overflow-y: auto">
+
+  <!-- Accueil, avant vérification -->
+  <sc-if value="{{ homeBefore }}" hint-placeholder-val="{{ true }}">
+  <div style="padding: 28px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <p style="margin: 0; font: 400 34px/1 'Instrument Serif', Georgia, serif">Ballroom</p>
+    <section style="background: #2B3FD6; color: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #E3E7FF"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FFFFFF"></span>Le bal a commencé</span>
+      <h1 style="margin: 0; font: 400 32px/1.05 'Instrument Serif', Georgia, serif">Bal de l’Avent</h1>
+      <span style="font-size: 14px; color: #E3E7FF">Salons de la Rotonde, Paris 8e · 20:30 – 01:00</span>
+      <sc-if value="{{ presAuto }}" hint-placeholder-val="{{ true }}">
+        <div style="margin-top: 4px; background: rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>{{ autoTitle }}</span>
+          <span style="font-size: 13px; line-height: 1.45; color: #E3E7FF">{{ autoText }}</span>
+          <div style="display: flex; gap: 6px" aria-label="Horaires des vérifications">
+            <sc-for list="{{ checkRows }}" as="c" hint-placeholder-count="5">
+              <span style="flex: 1; height: 30px; border-radius: 15px; border: 1px solid {{ c.bd }}; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 3px">
+                <sc-if value="{{ c.isOk }}" hint-placeholder-val="{{ false }}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if><sc-if value="{{ c.isMiss }}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></sc-if>{{ c.time }}
+              </span>
+            </sc-for>
+          </div>
+        </div>
+        <span style="font-size: 12px; color: #E3E7FF; line-height: 1.4">Rien à faire : garde ton téléphone sur toi. On garde seulement « présent·e, vérifié à telle heure », jamais ta position.</span>
+      </sc-if>
+      <sc-if value="{{ presManual }}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{ verify }}" style="height: 50px; margin-top: 4px; border-radius: 25px; border: 0; background: #FFFFFF; color: #1D2BA3; font-size: 15px; font-weight: 700">J’y suis : vérifier ma présence</button>
+        <span style="font-size: 12px; color: #E3E7FF; line-height: 1.4">Tu as choisi de vérifier toi-même ta présence (Profil). Une seule vérification de ta position, comparée au lieu du bal. On garde seulement « présent·e, vérifié à telle heure ».</span>
+      </sc-if>
+    </section>
+    <sc-if value="{{ demoCheck }}" hint-placeholder-val="{{ true }}">
+      <div style="border: 1.5px dashed #B9BCC8; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5B6070">Démo · résultat de la vérification de {{ nextCheck }}</span>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{ simOk }}" style="flex: 1; height: 44px; border-radius: 22px; border: 0; background: #15171F; color: #FFFFFF; font-size: 13px; font-weight: 600">Téléphone sur place</button>
+          <button onClick="{{ simMiss }}" style="flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 13px; font-weight: 600">Pas encore là</button>
+        </div>
+        <button onClick="{{ simOpen }}" style="height: 44px; border-radius: 22px; border: 1.5px solid #2B3FD6; background: #FFFFFF; color: #2B3FD6; font-size: 13px; font-weight: 600">Ou : j’ouvre l’app sur place à {{ openTime }}</button>
+      </div>
+    </sc-if>
+    <h2 style="margin: 6px 0 0; font: 400 26px/1.1 'Instrument Serif', Georgia, serif">Tes prochains bals</h2>
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 12px">
+      <span style="width: 48px; flex: none; text-align: center; border-radius: 12px; background: #F1F2FD; padding: 6px 0; display: flex; flex-direction: column"><span style="font-size: 10px; font-weight: 700; color: #2B3FD6">VEN.</span><span style="font: 400 26px/1 'Instrument Serif', Georgia, serif">11</span></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Bal de la Saint-Nicolas</span><span style="font-size: 12px; color: #5B6070">Versailles · j’y vais · 1 valse promise</span></span>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- Accueil adapté : au bal, présence vérifiée -->
+  <sc-if value="{{ homeAtBal }}" hint-placeholder-val="{{ false }}">
+  <div style="padding: 24px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="align-self: flex-start; padding: 4px 10px; border-radius: 10px; background: #E3F3EA; color: #1E6B45; font-size: 12px; font-weight: 700">{{ verifiedLabel }}</span>
+      <h1 style="margin: 0; font: 400 36px/1.02 'Instrument Serif', Georgia, serif">Ce soir, Bal de l’Avent</h1>
+      <span style="font-size: 14px; color: #5B6070">Salons de la Rotonde · jusqu’à 01:00 · vestiaire au rez-de-chaussée</span>
+    </div>
+    <div style="display: flex; gap: 10px">
+      <button onClick="{{ openSceau }}" style="flex: 1; height: 56px; border-radius: 18px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg>
+        Sceller
+      </button>
+      <button onClick="{{ openAide }}" style="width: 120px; height: 56px; border-radius: 18px; border: 0; background: #B3261E; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6z"/><path d="M12 8v5M12 16.5v.5"/></svg>
+        Aide
+      </button>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font: 400 24px/1.1 'Instrument Serif', Georgia, serif">Ton carnet de bal</h2>
+          <span style="font-size: 12px; color: #5B6070">{{ doneText }}</span>
+        </div>
+        <button onClick="{{ cycleCarnet }}" style="height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 11px; font-weight: 600">{{ carnetLabel }}</button>
+      </div>
+      <sc-for list="{{ evening }}" as="d" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #F1F0F5">
+          <span style="width: 36px; height: 36px; flex: none; border-radius: 18px; background: {{ d.c }}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; opacity: {{ d.fade }}">{{ d.i }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 600">{{ d.name }}</span>
+            <sc-if value="{{ d.hasTrack }}" hint-placeholder-val="{{ true }}">
+              <span style="display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #1D2BA3"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>{{ d.trackText }}</span>
+            </sc-if>
+            <sc-if value="{{ d.noTrack }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5B6070">Une valse, sans morceau précis</span></sc-if>
+          </span>
+          <sc-if value="{{ d.canCheck }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ d.toggle }}" aria-pressed="{{ d.pressed }}" style="height: 40px; flex: none; padding: 0 12px 0 8px; border-radius: 20px; border: 1.5px solid {{ d.bd }}; background: {{ d.bg }}; color: {{ d.fg }}; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px">
+              <span style="width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid {{ d.boxBd }}; background: {{ d.boxBg }}; display: flex; align-items: center; justify-content: center; color: #FFFFFF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+              {{ d.label }}
+            </button>
+          </sc-if>
+          <sc-if value="{{ d.pending }}" hint-placeholder-val="{{ false }}"><span style="padding: 4px 9px; border-radius: 10px; background: #FFF6DE; color: #6E4F00; font-size: 11px; font-weight: 600">En attente</span></sc-if>
+        </div>
+      </sc-for>
+      <sc-if value="{{ incoming }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #F1F2FD; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <span style="font-size: 14px"><b style="font-weight: 600">Inès K.</b> te réserve une valse ce soir.</span>
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{ acceptInes }}" style="flex: 1; height: 44px; border-radius: 22px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 14px; font-weight: 600">Accepter</button>
+            <button onClick="{{ declineInes }}" style="flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 14px; font-weight: 600">Pas ce soir</button>
+          </div>
+        </div>
+      </sc-if>
+      <button onClick="{{ openReserve }}" style="height: 46px; border-radius: 23px; border: 1.5px solid #2B3FD6; background: #FFFFFF; color: #2B3FD6; font-size: 14px; font-weight: 600">Réserver une valse</button>
+      <span style="font-size: 11px; color: #5B6070">Coche « Fait » après chaque valse : elle rejoint tes souvenirs dans Mes bals.</span>
+    </section>
+
+    <section style="background: #15171F; color: #FFFFFF; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px">
+        <h2 style="margin: 0; font: 400 24px/1.1 'Instrument Serif', Georgia, serif">Playlist de la soirée</h2>
+        <span style="font-size: 11px; color: #C9CFF5">par Valse &amp; Lumières</span>
+      </div>
+      <sc-for list="{{ playlist }}" as="t" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid rgba(255,255,255,0.08)">
+          <span style="width: 20px; flex: none; font-size: 12px; font-weight: 600; color: #8E93A8">{{ t.num }}</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 14px; font-weight: 500; color: #FFFFFF">{{ t.title }}</span>
+            <span style="font-size: 11px; color: #A9AFD6">{{ t.by }} · {{ t.dance }}{{ t.when }}</span>
+          </span>
+          <sc-if value="{{ t.hasPartner }}" hint-placeholder-val="{{ false }}"><span style="padding: 3px 8px; border-radius: 10px; background: {{ t.pBg }}; color: {{ t.pFg }}; font-size: 11px; font-weight: 700">{{ t.partner }}</span></sc-if>
+        </div>
+      </sc-for>
+      <span style="margin-top: 6px; font-size: 11px; line-height: 1.4; color: #A9AFD6">Ordre et horaires donnés par l’organisateur, à titre indicatif.</span>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 400 24px/1.1 'Instrument Serif', Georgia, serif">Ton cercle, ici ce soir</h2>
+      <div style="display: flex; gap: 14px">
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px"><span style="width: 44px; height: 44px; border-radius: 22px; background: #6B3FA0; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">CR</span>Camille</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px"><span style="width: 44px; height: 44px; border-radius: 22px; background: #1E6B45; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">TM</span>Théo</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px"><span style="width: 44px; height: 44px; border-radius: 22px; background: #9A4A00; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">HL</span>Hugo</span>
+      </div>
+      <button onClick="{{ openReserve }}" style="height: 44px; border-radius: 22px; border: 1.5px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 14px; font-weight: 600">Voir les participants · {{ nPresent }} présents</button>
+      <span style="font-size: 12px; line-height: 1.4; color: #5B6070">Ici, les participants présents se voient entre eux, sauf ceux qui ont choisi d’être invisibles. Hors du bal, « au bal en ce moment » n’est visible que de ton cercle.</span>
+    </section>
+  </div>
+  </sc-if>
+
+  <!-- Calendrier -->
+  <sc-if value="{{ tabCal }}" hint-placeholder-val="{{ false }}">
+  <div style="padding: 28px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0 0 4px; font: 400 36px/1.05 'Instrument Serif', Georgia, serif">Calendrier</h1>
+    <sc-for list="{{ cal }}" as="b" hint-placeholder-count="4">
+      <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 12px">
+        <span style="width: 48px; flex: none; text-align: center; border-radius: 12px; background: #F1F2FD; padding: 6px 0; display: flex; flex-direction: column"><span style="font-size: 10px; font-weight: 700; color: #2B3FD6">{{ b.day }}</span><span style="font: 400 26px/1 'Instrument Serif', Georgia, serif">{{ b.num }}</span></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ b.name }}</span><span style="font-size: 12px; color: #5B6070">{{ b.city }} · dès {{ b.from }}</span></span>
+        <button onClick="{{ b.go }}" style="height: 44px; flex: none; padding: 0 12px; border-radius: 22px; border: 1.5px solid #2B3FD6; background: {{ b.bg }}; color: {{ b.fg }}; font-size: 12px; font-weight: 600">J’y vais</button>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <!-- Mes bals -->
+  <sc-if value="{{ tabMes }}" hint-placeholder-val="{{ false }}">
+  <div style="padding: 28px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font: 400 36px/1.05 'Instrument Serif', Georgia, serif">Mes bals</h1>
+    <h2 style="margin: 4px 0 0; font: 400 24px/1.1 'Instrument Serif', Georgia, serif">Mes sceaux</h2>
+    <div style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px">
+      <sc-for list="{{ seals }}" as="z" hint-placeholder-count="3">
+        <div style="flex: none; width: 116px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+          <span style="width: 60px; height: 60px; border-radius: 30px; border: 2px solid #2B3FD6; box-shadow: inset 0 0 0 4px #FFFFFF, inset 0 0 0 5px #2B3FD6; display: flex; align-items: center; justify-content: center; font: italic 400 15px 'Instrument Serif', Georgia, serif; color: #1D2BA3">{{ z.date }}</span>
+          <span style="font-size: 13px; font-weight: 600">{{ z.name }}</span>
+          <span style="font-size: 11px; color: #5B6070">{{ z.bal }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <h2 style="margin: 4px 0 0; font: 400 24px/1.1 'Instrument Serif', Georgia, serif">Mes valses</h2>
+    <sc-for list="{{ dances }}" as="d" hint-placeholder-count="2">
+      <div style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 10px 12px"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ d.name }}</span><span style="font-size: 12px; color: #5B6070">{{ d.what }} · Bal de l’Avent</span></span><span style="padding: 3px 8px; border-radius: 9px; background: {{ d.sBg }}; color: {{ d.sFg }}; font-size: 11px; font-weight: 600">{{ d.status }}</span></div>
+    </sc-for>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 10px"><div style="font: 400 26px/1 'Instrument Serif', Georgia, serif">8</div><div style="font-size: 11px; color: #5B6070; margin-top: 4px">bals</div></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 10px"><div style="font: 400 26px/1 'Instrument Serif', Georgia, serif">42 h</div><div style="font-size: 11px; color: #5B6070; margin-top: 4px">heures de bal</div></div>
+      <div style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 14px; padding: 10px"><div style="font: 400 26px/1 'Instrument Serif', Georgia, serif">≈ 335 €</div><div style="font-size: 11px; color: #5B6070; margin-top: 4px">dépenses</div></div>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- Entourage -->
+  <sc-if value="{{ tabEnt }}" hint-placeholder-val="{{ false }}">
+  <div style="padding: 28px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font: 400 36px/1.05 'Instrument Serif', Georgia, serif">Entourage</h1>
+    <div style="display: flex; gap: 4px; padding: 4px; border-radius: 22px; background: #EFEEF4">
+      <sc-for list="{{ entTabs }}" as="t" hint-placeholder-count="3">
+        <button onClick="{{ t.pick }}" style="flex: 1; height: 38px; border-radius: 19px; border: 0; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px">{{ t.label }}<sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #2B3FD6; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.badge }}</span></sc-if></button>
+      </sc-for>
+    </div>
+    <sc-if value="{{ eCercle }}" hint-placeholder-val="{{ true }}">
+      <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-size: 14px; font-weight: 600">Mon cercle · {{ circleCount }} personnes</span>
+        <sc-if value="{{ hasIncoming }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ incomingRows }}" as="m" hint-placeholder-count="1">
+            <div style="background: #F1F2FD; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+              <span style="font-size: 13px"><b style="font-weight: 600">{{ m.name }}</b> veut rejoindre ton cercle.</span>
+              <div style="display: flex; gap: 8px"><button onClick="{{ m.accept }}" style="flex: 1; height: 40px; border-radius: 20px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 13px; font-weight: 600">Accepter</button><button onClick="{{ m.refuse }}" style="flex: 1; height: 40px; border-radius: 20px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 13px; font-weight: 600">Refuser</button></div>
+            </div>
+          </sc-for>
+        </sc-if>
+        <label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1.5px solid #2B3FD6; border-radius: 22px; color: #5B6070">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+          <input type="search" value="{{ q }}" onChange="{{ onSearch }}" placeholder="Rechercher un membre" aria-label="Rechercher un membre" style="border: 0; outline: 0; flex: 1; min-width: 0; font-size: 16px; background: transparent; color: #15171F">
+        </label>
+        <span style="font-size: 12px; font-weight: 600; color: #5B6070">{{ resultsTitle }}</span>
+        <sc-for list="{{ results }}" as="m" hint-placeholder-count="2">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 36px; height: 36px; flex: none; border-radius: 18px; background: {{ m.c }}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ m.i }}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ m.name }}</span><span style="font-size: 11px; color: #5B6070">{{ m.ctx }}</span></span>
+            <button onClick="{{ m.act }}" style="height: 36px; flex: none; padding: 0 12px; border-radius: 18px; border: 1.5px solid {{ m.bd }}; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 12px; font-weight: 600">{{ m.label }}</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5B6070">Aucun membre trouvé avec ce nom.</span></sc-if>
+        <span style="font-size: 11px; color: #5B6070">Les membres qui ont choisi de ne pas apparaître dans la recherche ne s’affichent pas.</span>
+      </section>
+    </sc-if>
+    <sc-if value="{{ eSalonsList }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ salonList }}" as="l" hint-placeholder-count="2">
+        <button onClick="{{ l.open }}" style="display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid #E7E5EE; background: #FFFFFF; color: #15171F; border-radius: 16px; padding: 14px">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ l.name }}</span><span style="font-size: 12px; color: #5B6070">{{ l.last }}</span></span>
+          <sc-if value="{{ l.hasUnread }}" hint-placeholder-val="{{ false }}"><span style="min-width: 22px; height: 22px; border-radius: 11px; background: #2B3FD6; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ l.unread }}</span></sc-if>
+        </button>
+      </sc-for>
+      <button onClick="{{ createSalon }}" style="height: 44px; border-radius: 22px; border: 1.5px dashed #2B3FD6; background: #F1F2FD; color: #1D2BA3; font-size: 14px; font-weight: 600">Créer un salon</button>
+    </sc-if>
+    <sc-if value="{{ eSalonOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button onClick="{{ closeSalon }}" aria-label="Retour aux salons" style="width: 40px; height: 40px; flex: none; border-radius: 20px; border: 1px solid #E7E5EE; background: #FFFFFF; color: #15171F; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span style="display: flex; flex-direction: column"><span style="font: 400 24px/1.1 'Instrument Serif', Georgia, serif">{{ salon.name }}</span><span style="font-size: 12px; color: #5B6070">{{ salon.members }} membres</span></span>
+      </div>
+      <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
+        <div style="display: flex; gap: 8px; align-items: flex-start; align-self: {{ m.align }}; flex-direction: {{ m.dir }}; max-width: 92%">
+          <span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: {{ m.c }}; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ m.i }}</span>
+          <div style="min-width: 0; display: flex; flex-direction: column; gap: 5px; align-items: {{ m.items }}">
+            <span style="font-size: 11px; color: #5B6070"><b style="font-weight: 600; color: #15171F">{{ m.name }}</b> · {{ m.time }}</span>
+            <sc-if value="{{ m.hasText }}" hint-placeholder-val="{{ true }}"><span style="background: {{ m.bBg }}; color: {{ m.bFg }}; border: 1px solid {{ m.bBd }}; border-radius: {{ m.radius }}; padding: 9px 11px; font-size: 14px; line-height: 1.4">{{ m.text }}</span></sc-if>
+            <sc-if value="{{ m.hasMention }}" hint-placeholder-val="{{ false }}"><button onClick="{{ m.open }}" style="border: 1px solid #C9CFF5; background: #F1F2FD; color: #1D2BA3; border-radius: 10px; padding: 5px 9px; font-size: 12px; font-weight: 600">{{ m.mName }} · {{ m.mDate }}</button></sc-if>
+            <sc-if value="{{ m.isBal }}" hint-placeholder-val="{{ false }}">
+              <div style="width: 260px; max-width: 100%; border: 1px solid #E7E5EE; border-radius: 14px; background: #FFFFFF; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+                <div style="display: flex; gap: 10px; align-items: center"><span style="width: 44px; flex: none; text-align: center; display: flex; flex-direction: column; padding: 4px 0; border-radius: 10px; background: #F1F2FD"><span style="font-size: 9px; font-weight: 700; color: #2B3FD6">{{ m.bDay }}</span><span style="font: 400 24px/1 'Instrument Serif', Georgia, serif">{{ m.bNum }}</span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">{{ m.bName }}</span><span style="font-size: 11px; color: #5B6070">{{ m.bWhere }} · dès {{ m.bFrom }}</span></span></div>
+                <span style="font-size: 11px; color: #1D2BA3; font-weight: 600">{{ m.bGoing }}</span>
+                <button onClick="{{ m.go }}" style="height: 38px; border-radius: 19px; border: 1.5px solid #2B3FD6; background: {{ m.gBg }}; color: {{ m.gFg }}; font-size: 13px; font-weight: 600">J’y vais</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ m.isRide }}" hint-placeholder-val="{{ false }}">
+              <div style="width: 260px; max-width: 100%; border: 1px solid #E7E5EE; border-radius: 14px; background: #FFFFFF; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 11px; font-weight: 700; color: #2B3FD6">Covoiturage · {{ m.rBal }}</span>
+                <span style="font-size: 13px">{{ m.rFrom }} · départ {{ m.rTime }}</span>
+                <span style="font-size: 12px; color: #5B6070">{{ m.rLeft }}</span>
+                <button onClick="{{ m.rTake }}" style="height: 38px; border-radius: 19px; border: 1.5px solid #2B3FD6; background: {{ m.rBg }}; color: {{ m.rFg }}; font-size: 13px; font-weight: 600">{{ m.rLabel }}</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ m.isSortie }}" hint-placeholder-val="{{ false }}">
+              <div style="width: 260px; max-width: 100%; border-radius: 14px; background: #2B3FD6; color: #FFFFFF; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 11px; font-weight: 600; color: #E3E7FF">Sortie du salon · {{ m.sDate }}</span>
+                <span style="font: 400 22px/1.1 'Instrument Serif', Georgia, serif">{{ m.sBal }}</span>
+                <span style="font-size: 12px; color: #E3E7FF">{{ m.sCount }}</span>
+                <button onClick="{{ m.sToggle }}" style="height: 38px; border-radius: 19px; border: 0; background: {{ m.sBg }}; color: {{ m.sFg }}; font-size: 13px; font-weight: 700">{{ m.sLabel }}</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ m.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ m.img }}" alt="Photo partagée" style="width: 200px; max-width: 100%; border-radius: 12px; object-fit: cover"></sc-if>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ trayMenu }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 8px">
+          <button onClick="{{ trayBal }}" style="min-height: 44px; text-align: left; border: 0; background: transparent; padding: 0 8px; font-size: 14px; font-weight: 600; color: #15171F">Partager un bal</button>
+          <button onClick="{{ trayRide }}" style="min-height: 44px; text-align: left; border: 0; background: transparent; padding: 0 8px; font-size: 14px; font-weight: 600; color: #15171F">Proposer un covoiturage</button>
+          <button onClick="{{ traySortie }}" style="min-height: 44px; text-align: left; border: 0; background: transparent; padding: 0 8px; font-size: 14px; font-weight: 600; color: #15171F">Organiser une sortie</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ trayPick }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 10px">
+          <span style="font-size: 12px; font-weight: 600">{{ trayTitle }}</span>
+          <sc-for list="{{ trayBals }}" as="t" hint-placeholder-count="4">
+            <button onClick="{{ t.pick }}" style="min-height: 44px; display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid #E7E5EE; background: #FFFFFF; border-radius: 12px; padding: 0 10px; color: #15171F"><span style="font-size: 11px; font-weight: 700; color: #2B3FD6">{{ t.day }} {{ t.num }}</span><span style="font-size: 13px; font-weight: 600">{{ t.name }}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ trayRideForm }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 12px">
+          <span style="font-size: 12px; font-weight: 600">Covoiturage pour {{ rideBalName }}</span>
+          <div style="display: flex; gap: 6px"><label style="flex: 2; display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600">Départ<input value="{{ rideFrom }}" onChange="{{ onRideFrom }}" style="height: 40px; padding: 0 10px; border: 1px solid #D9D7E3; border-radius: 10px; font-size: 16px; min-width: 0"></label><label style="flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 600">Heure<input value="{{ rideTime }}" onChange="{{ onRideTime }}" style="height: 40px; padding: 0 10px; border: 1px solid #D9D7E3; border-radius: 10px; font-size: 16px; min-width: 0"></label></div>
+          <div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 11px; font-weight: 600">Places</span><sc-for list="{{ seatOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="width: 38px; height: 38px; border-radius: 19px; border: 1px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 13px; font-weight: 600">{{ o.label }}</button></sc-for></div>
+          <button onClick="{{ publishRide }}" style="height: 42px; border-radius: 21px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 13px; font-weight: 600">Publier le covoiturage</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hasSuggest }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{ suggestBals }}" as="t" hint-placeholder-count="2">
+            <button onClick="{{ t.pick }}" style="min-height: 40px; display: flex; align-items: center; gap: 8px; text-align: left; border: 0; background: #F1F2FD; border-radius: 10px; padding: 0 10px; color: #15171F"><span style="font-size: 11px; font-weight: 700; color: #2B3FD6">{{ t.day }} {{ t.num }}</span><span style="font-size: 13px; font-weight: 600">{{ t.name }}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <div style="display: flex; gap: 6px; align-items: center; margin-top: 4px">
+        <button onClick="{{ toggleTray }}" aria-label="Ajouter un bal, un covoiturage ou une sortie" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: {{ trayBtnBg }}; color: {{ trayBtnFg }}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <label aria-label="Partager une photo" style="position: relative; width: 44px; height: 44px; flex: none; border-radius: 22px; border: 1px solid #D9D7E3; background: #FFFFFF; color: #15171F; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" accept="image/*" onChange="{{ onSalonPhoto }}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
+        <label style="flex: 1; min-width: 0; height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 22px; border: 1px solid #D9D7E3; background: #FFFFFF"><input value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="Message · # pour un bal" aria-label="Écrire un message au salon" style="border: 0; outline: 0; flex: 1; min-width: 0; font-size: 16px; background: transparent; color: #15171F"></label>
+        <button onClick="{{ sendMsg }}" aria-label="Envoyer" style="width: 44px; height: 44px; flex: none; border-radius: 22px; border: 0; background: #2B3FD6; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ eOrgs }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; color: #5B6070">Tu es prévenu·e de leurs nouveaux bals.</span>
+      <sc-for list="{{ orgRows }}" as="o" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 12px 14px">
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{ o.name }}</span><span style="font-size: 12px; color: #5B6070">{{ o.city }}</span></span>
+          <button onClick="{{ o.follow }}" style="height: 38px; padding: 0 12px; border-radius: 19px; border: 1.5px solid #2B3FD6; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 12px; font-weight: 600">{{ o.label }}</button>
+        </div>
+      </sc-for>
+    </sc-if>
+  </div>
+  </sc-if>
+
+  <!-- Profil -->
+  <sc-if value="{{ tabProfil }}" hint-placeholder-val="{{ false }}">
+  <div style="padding: 28px 20px 24px; display: flex; flex-direction: column; gap: 14px; align-items: stretch">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+      <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="Ta photo de profil" style="width: 96px; height: 96px; border-radius: 48px; object-fit: cover"></sc-if>
+      <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><span style="width: 96px; height: 96px; border-radius: 48px; background: #15171F; color: #FFFFFF; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center">AM</span></sc-if>
+      <label style="position: relative; height: 38px; padding: 0 14px; border-radius: 19px; border: 1.5px solid #2B3FD6; color: #2B3FD6; font-size: 13px; font-weight: 600; display: flex; align-items: center; cursor: pointer">Changer la photo<input type="file" accept="image/*" onChange="{{ onPhoto }}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
+      <h1 style="margin: 0; font: 400 32px/1.05 'Instrument Serif', Georgia, serif">Alex Martin</h1>
+      <span style="font-size: 13px; color: #5B6070">Niveau 3 sur 5 · progression privée</span>
+    </div>
+    <h2 style="margin: 8px 0 0; font: 400 26px/1.1 'Instrument Serif', Georgia, serif">Confidentialité</h2>
+    <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 600">Vérification de ma présence</span>
+      <sc-for list="{{ checkOpts }}" as="o" hint-placeholder-count="2">
+        <button onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="text-align: left; border-radius: 12px; border: 1.5px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ o.label }}</span><span style="font-size: 12px; line-height: 1.4; color: {{ o.sfg }}">{{ o.sub }}</span></button>
+      </sc-for>
+      <span style="font-size: 12px; color: #5B6070; line-height: 1.4">Seulement pour les bals où tu as dit « J’y vais », pendant leurs horaires. On garde « présent·e, vérifié à telle heure », jamais ta position. Les essais à heure fixe demandent l’autorisation de localisation « Toujours » ; sans elle, seule la vérification à l’ouverture de l’app fonctionne.</span>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 600">Qui voit ma présence</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{ presOpts }}" as="o" hint-placeholder-count="3">
+          <button onClick="{{ o.pick }}" style="height: 38px; padding: 0 12px; border-radius: 19px; border: 1px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 12px; font-weight: 600">{{ o.label }}</button>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; line-height: 1.4; color: #5B6070">Avant et après le bal. Sur place, c’est le réglage ci-dessous.</span>
+    </section>
+    <section style="background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 600">Sur place, pendant le bal</span>
+      <sc-for list="{{ onSiteOpts }}" as="o" hint-placeholder-count="2">
+        <button onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="text-align: left; border-radius: 12px; border: 1.5px solid {{ o.bd }}; background: {{ o.bg }}; color: {{ o.fg }}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ o.label }}</span><span style="font-size: 12px; line-height: 1.4; color: {{ o.sfg }}">{{ o.sub }}</span></button>
+      </sc-for>
+      <span style="font-size: 12px; line-height: 1.4; color: #5B6070">Modifiable à tout moment, même pendant le bal.</span>
+    </section>
+  </div>
+  </sc-if>
+</div>
+
+<nav aria-label="Navigation principale" style="display: flex; justify-content: space-around; align-items: center; height: 76px; flex: none; background: #FFFFFF; border-top: 1px solid #E7E5EE; padding: 0 8px 8px; box-sizing: border-box">
+  <button onClick="{{ goHome }}" style="min-width: 62px; min-height: 48px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{ tc.home }}; font-size: 11px; font-weight: 600">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v9H4z"/></svg>Accueil</button>
+  <button onClick="{{ goCal }}" style="min-width: 62px; min-height: 48px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{ tc.cal }}; font-size: 11px; font-weight: 600">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</button>
+  <button onClick="{{ goMes }}" style="min-width: 62px; min-height: 48px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{ tc.mes }}; font-size: 11px; font-weight: 600">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Mes bals</button>
+  <button onClick="{{ goEnt }}" style="position: relative; min-width: 62px; min-height: 48px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{ tc.ent }}; font-size: 11px; font-weight: 600">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14c2.6 0 4.5 1.5 5 4.5"/></svg>Entourage<sc-if value="{{ hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 4px; right: 12px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #2B3FD6; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ badge }}</span></sc-if></button>
+  <button onClick="{{ goProfil }}" style="min-width: 62px; min-height: 48px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: {{ tc.profil }}; font-size: 11px; font-weight: 600">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.8 3.9-6 7.5-6s6.6 2.2 7.5 6"/></svg>Profil</button>
+</nav>
+</div>
+</sc-if>
+
+<!-- ===== SCEAU ===== -->
+<sc-if value="{{ vSceau }}" hint-placeholder-val="{{ false }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #15171F; color: #FFFFFF; padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto">
+  <button onClick="{{ closeOverlay }}" style="align-self: flex-start; height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: rgba(255,255,255,0.1); color: #FFFFFF; font-size: 14px; font-weight: 600">← Bal de l’Avent</button>
+  <sc-if value="{{ sc0 }}" hint-placeholder-val="{{ true }}">
+    <svg width="350" height="180" viewBox="0 0 350 180" role="img" aria-label="Deux téléphones qui se rapprochent">
+      <g fill="rgba(255,255,255,0.05)" stroke="#8E9BFF" stroke-width="2"><rect x="62" y="16" width="80" height="148" rx="16"/><rect x="208" y="16" width="80" height="148" rx="16"/></g>
+      <g fill="none" stroke="#8E9BFF" stroke-width="2" stroke-linecap="round"><path d="M162 74c5 9 5 25 0 34" opacity="0.45"/><path d="M175 62c9 15 9 43 0 58" opacity="0.8"/><path d="M188 74c-5 9-5 25 0 34" opacity="0.45"/></g>
+    </svg>
+    <h1 style="margin: 0; font: 400 40px/1.02 'Instrument Serif', Georgia, serif">Rapprochez vos téléphones</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #C9CFF5">Ouvrez tous les deux « Sceller ». Le Bluetooth trouve le téléphone le plus proche. Ça marche aussi sans réseau, la synchronisation se fait ensuite.</p>
+    <button onClick="{{ detect }}" style="height: 52px; border-radius: 26px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 16px; font-weight: 700">Simuler la détection (démo)</button>
+    <button onClick="{{ showQr }}" style="height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.3); background: transparent; color: #FFFFFF; font-size: 14px; font-weight: 600">Pas de détection ? Utiliser un QR code</button>
+  </sc-if>
+  <sc-if value="{{ scQr }}" hint-placeholder-val="{{ false }}">
+    <h1 style="margin: 0; font: 400 36px/1.05 'Instrument Serif', Georgia, serif">Fais scanner ton code</h1>
+    <div style="align-self: center; width: 220px; height: 220px; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="176" height="176" viewBox="0 0 11 11" role="img" aria-label="QR code de démonstration" shape-rendering="crispEdges"><g fill="#15171F"><path d="M0 0h3v3H0zM8 0h3v3H8zM0 8h3v3H0z"/><path d="M4 0h1v1H4zM6 1h1v1H6zM4 2h2v1H4zM5 4h1v1H5zM7 4h2v1H7zM4 5h1v2H4zM6 6h2v1H6zM9 6h1v2H9zM5 8h1v1H5zM7 8h1v2H7zM4 10h2v1H4zM9 9h2v1H9zM0 4h1v1H0zM2 5h1v1H2zM1 6h1v1H1z"/></g><g fill="#FFFFFF"><path d="M.5.5h2v2h-2zM8.5.5h2v2h-2zM.5 8.5h2v2h-2z"/></g><g fill="#15171F"><path d="M1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1z"/></g></svg>
+    </div>
+    <p style="margin: 0; font-size: 14px; color: #C9CFF5; text-align: center">L’autre personne le scanne depuis son écran « Sceller ».</p>
+    <button onClick="{{ detect }}" style="height: 52px; border-radius: 26px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 16px; font-weight: 700">Simuler le scan (démo)</button>
+  </sc-if>
+  <sc-if value="{{ sc1 }}" hint-placeholder-val="{{ false }}">
+    <div style="background: #FFFFFF; color: #15171F; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 14px; margin-top: 40px">
+      <div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 24px; background: #A0306B; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">IK</span><span style="display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 600">Inès K.</span><span style="font-size: 13px; color: #5B6070">Au Bal de l’Avent, à côté de toi</span></span></div>
+      <button onClick="{{ seal }}" style="height: 50px; border-radius: 25px; border: 0; background: #2B3FD6; color: #FFFFFF; font-size: 15px; font-weight: 700">Sceller notre rencontre</button>
+      <button onClick="{{ closeOverlay }}" style="height: 44px; border-radius: 22px; border: 1.5px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 14px; font-weight: 600">Annuler</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ sc2 }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+      <div style="width: 188px; height: 188px; border-radius: 94px; border: 2px solid #8E9BFF; display: flex; align-items: center; justify-content: center; overflow: hidden">
+        <sc-if value="{{ hasSouvenir }}" hint-placeholder-val="{{ false }}"><img src="{{ souvenir }}" alt="Photo souvenir" style="width: 188px; height: 188px; object-fit: cover"></sc-if>
+        <sc-if value="{{ noSouvenir }}" hint-placeholder-val="{{ true }}">
+          <div style="width: 166px; height: 166px; border-radius: 83px; border: 1px solid #8E9BFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #8E9BFF">SCELLÉ</span><span style="font: italic 400 24px/1.1 'Instrument Serif', Georgia, serif">Bal de l’Avent</span><span style="font-size: 12px; color: #C9CFF5">8 décembre 2026</span></div>
+        </sc-if>
+      </div>
+      <h1 style="margin: 0; font: 400 32px/1.05 'Instrument Serif', Georgia, serif">Inès K. et toi</h1>
+      <sc-if value="{{ noSouvenir }}" hint-placeholder-val="{{ true }}">
+        <label style="position: relative; width: 100%; height: 52px; border-radius: 26px; background: #2B3FD6; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer">Prenez une photo pour créer un souvenir<input type="file" accept="image/*" capture="environment" onChange="{{ onSouvenir }}" style="position: absolute; width: 1px; height: 1px; opacity: 0"></label>
+        <span style="font-size: 12px; color: #C9CFF5">Facultatif. La photo rejoint le sceau, visible de vous deux.</span>
+      </sc-if>
+      <button onClick="{{ askCircle }}" style="width: 100%; height: 46px; border-radius: 23px; border: 1px solid rgba(255,255,255,0.3); background: transparent; color: #FFFFFF; font-size: 14px; font-weight: 600">{{ circleLabel }}</button>
+      <button onClick="{{ closeOverlay }}" style="height: 44px; padding: 0 18px; border: 0; background: transparent; color: #C9CFF5; font-size: 14px; font-weight: 600">Retour au bal</button>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- ===== AIDE ===== -->
+<sc-if value="{{ vAide }}" hint-placeholder-val="{{ false }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto">
+  <button onClick="{{ closeOverlay }}" style="align-self: flex-start; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #E7E5EE; background: #FFFFFF; color: #15171F; font-size: 14px; font-weight: 600">Fermer</button>
+  <h1 style="margin: 0; font: 400 40px/1.02 'Instrument Serif', Georgia, serif">Besoin d’aide ?</h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #5B6070">Pour toi ou pour quelqu’un d’autre, au Bal de l’Avent.</p>
+  <sc-if value="{{ hasRef }}" hint-placeholder-val="{{ true }}">
+    <button onClick="{{ callRef }}" style="text-align: left; border: 0; border-radius: 18px; background: #B3261E; color: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 18px; font-weight: 700">Appeler le référent du bal</span>
+      <span style="font-size: 13px; color: #FFE4E1; line-height: 1.4">Contact désigné par Valse &amp; Lumières pour ce soir · [numéro du référent]. Il est aussi prévenu par une notification.</span>
+    </button>
+  </sc-if>
+  <sc-if value="{{ noRef }}" hint-placeholder-val="{{ false }}">
+    <div style="border-radius: 18px; background: #FDECEC; color: #8C1D18; padding: 16px; font-size: 15px; font-weight: 600; line-height: 1.4">L’organisateur n’a pas indiqué de référent pour ce bal. Utilise les numéros d’urgence ci-dessous.</div>
+  </sc-if>
+  <h2 style="margin: 6px 0 0; font-size: 15px; font-weight: 700">Numéros d’urgence</h2>
+  <a href="tel:17" style="min-height: 52px; padding: 0 16px; border-radius: 14px; background: #FDECEC; color: #8C1D18; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700">17<span style="font-size: 13px; font-weight: 500">Police secours</span></a>
+  <a href="tel:112" style="min-height: 52px; padding: 0 16px; border-radius: 14px; background: #FDECEC; color: #8C1D18; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700">112<span style="font-size: 13px; font-weight: 500">Urgences</span></a>
+  <a href="sms:114" style="min-height: 52px; padding: 0 16px; border-radius: 14px; background: #FDECEC; color: #8C1D18; text-decoration: none; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 700">SMS au 114<span style="font-size: 13px; font-weight: 500">si tu ne peux pas parler</span></a>
+  <p style="margin: 6px 0 0; font-size: 12px; color: #5B6070; line-height: 1.45">Ballroom met en relation avec l’organisateur et les secours ; il n’intervient pas lui-même.</p>
+  <button onClick="{{ toggleRef }}" style="align-self: flex-start; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px dashed #B9BCC8; background: #FFFFFF; color: #5B6070; font-size: 12px; font-weight: 600">Démo : {{ refDemoLabel }}</button>
+</div>
+</sc-if>
+
+<!-- ===== RÉSERVER UNE VALSE ===== -->
+<sc-if value="{{ vReserve }}" hint-placeholder-val="{{ false }}">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F6F5F2; padding: 24px 20px 28px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto">
+  <button onClick="{{ closeOverlay }}" style="align-self: flex-start; flex: none; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #E7E5EE; background: #FFFFFF; color: #15171F; font-size: 14px; font-weight: 600">← Retour</button>
+  <h1 style="margin: 0; font: 400 36px/1.05 'Instrument Serif', Georgia, serif">Les participants, ce soir</h1>
+  <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #5B6070">{{ presentText }} Invite ceux dont le carnet t’est ouvert. {{ pendingText }}</p>
+  <div style="display: flex; align-items: center; gap: 10px; flex: none; background: {{ meBg }}; border-radius: 14px; padding: 10px 12px">
+    <span style="flex: 1; font-size: 13px; line-height: 1.4; color: #15171F">{{ meText }}</span>
+    <button onClick="{{ toggleOnSite }}" style="height: 38px; flex: none; padding: 0 12px; border-radius: 19px; border: 1.5px solid #D9D7E3; background: #FFFFFF; color: #15171F; font-size: 12px; font-weight: 600">{{ meBtn }}</button>
+  </div>
+  <label style="display: flex; align-items: center; gap: 8px; height: 46px; flex: none; padding: 0 14px; border: 1.5px solid #2B3FD6; border-radius: 23px; background: #FFFFFF; color: #5B6070">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>
+    <input type="search" value="{{ rq }}" onChange="{{ onRq }}" placeholder="Chercher un participant" aria-label="Chercher un participant" style="border: 0; outline: 0; flex: 1; min-width: 0; font-size: 16px; background: transparent; color: #15171F">
+  </label>
+  <sc-if value="{{ hasNear }}" hint-placeholder-val="{{ true }}">
+    <span style="margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5B6070">Ton cercle et tes sceaux</span>
+    <sc-for list="{{ nearRows }}" as="e" hint-placeholder-count="3">
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 10px 12px; flex: none">
+      <span style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{ e.c }}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ e.i }}</span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ e.name }}</span><span style="font-size: 12px; color: #5B6070">{{ e.tag }}</span></span>
+      <button onClick="{{ e.pick }}" disabled="{{ e.off }}" style="height: 40px; flex: none; padding: 0 14px; border-radius: 20px; border: 1.5px solid {{ e.bd }}; background: {{ e.bg }}; color: {{ e.fg }}; font-size: 13px; font-weight: 600">{{ e.label }}</button>
+    </div>
+    </sc-for>
+  </sc-if>
+  <sc-if value="{{ hasOthers }}" hint-placeholder-val="{{ true }}">
+    <span style="margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5B6070">Les autres participants</span>
+    <sc-for list="{{ otherRows }}" as="e" hint-placeholder-count="3">
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E7E5EE; border-radius: 16px; padding: 10px 12px; flex: none">
+      <span style="width: 40px; height: 40px; flex: none; border-radius: 20px; background: {{ e.c }}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ e.i }}</span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ e.name }}</span><span style="font-size: 12px; color: #5B6070">{{ e.tag }}</span></span>
+      <button onClick="{{ e.pick }}" disabled="{{ e.off }}" style="height: 40px; flex: none; padding: 0 14px; border-radius: 20px; border: 1.5px solid {{ e.bd }}; background: {{ e.bg }}; color: {{ e.fg }}; font-size: 13px; font-weight: 600">{{ e.label }}</button>
+    </div>
+    </sc-for>
+  </sc-if>
+  <sc-if value="{{ noMatch }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: #5B6070">Personne de ce nom parmi les présents.</p></sc-if>
+  <p style="margin: 0; font-size: 12px; line-height: 1.45; color: #5B6070">Sur place, les participants présents se voient entre eux, sauf ceux qui ont choisi d’être invisibles. Avant et après le bal, chacun garde son réglage de présence. Une seule invitation en attente par personne ; après un refus, plus d’invitation vers elle pour ce bal.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position: absolute; left: 20px; right: 20px; bottom: 92px; padding: 12px 16px; border-radius: 14px; background: #15171F; color: #FFFFFF; font-size: 14px; font-weight: 600; text-align: center">{{ toast }}</div>
+</sc-if>
+</div>
+</template>
+<script>
+/* Ballroom — moteur autonome pour lire les maquettes hors de Claude (données fictives, rien n'est enregistré). */
+(function () {
+  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  var BOOL = { disabled: 1, checked: 1, selected: 1, hidden: 1, readonly: 1, required: 1, multiple: 1, autofocus: 1 };
+  function lookup(expr, scopes) {
+    if (expr === 'true') return true;
+    if (expr === 'false') return false;
+    var parts = expr.split('.'), head = parts[0], base;
+    for (var i = scopes.length - 1; i >= 0; i--) { if (scopes[i] && Object.prototype.hasOwnProperty.call(scopes[i], head)) { base = scopes[i][head]; break; } }
+    for (var j = 1; j < parts.length && base != null; j++) base = base[parts[j]];
+    return base;
+  }
+  function single(v) { var m = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/.exec(v); return m ? m[1] : null; }
+  function interp(v, scopes) { return v.replace(HOLE, function (_, e) { var r = lookup(e, scopes); return r == null ? '' : String(r); }); }
+  function evtName(el, attr) {
+    var n = attr.slice(2);
+    if (n === 'change') {
+      var t = (el.getAttribute('type') || '').toLowerCase();
+      if (el.localName === 'textarea' || (el.localName === 'input' && ['checkbox', 'radio', 'file'].indexOf(t) < 0)) return 'input';
+    }
+    return n;
+  }
+  function build(node, scopes, parent, key) {
+    if (node.nodeType === 3) { parent.appendChild(document.createTextNode(node.nodeValue.indexOf('{{') >= 0 ? interp(node.nodeValue, scopes) : node.nodeValue)); return; }
+    if (node.nodeType !== 1) return;
+    var name = node.localName;
+    if (name === 'helmet') return;
+    if (name === 'x-dc') { kids(node, scopes, parent, key); return; }
+    if (name === 'sc-if') {
+      var e = single(node.getAttribute('value') || '');
+      if (e && lookup(e, scopes)) kids(node, scopes, parent, key);
+      return;
+    }
+    if (name === 'sc-for') {
+      var le = single(node.getAttribute('list') || ''), as = node.getAttribute('as') || 'item';
+      var list = le ? lookup(le, scopes) : null;
+      if (list && list.length) for (var i = 0; i < list.length; i++) { var sc = {}; sc[as] = list[i]; kids(node, scopes.concat([sc]), parent, key + '[' + i + ']'); }
+      return;
+    }
+    var el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(node.namespaceURI, node.tagName) : document.createElement(name);
+    el.setAttribute('data-k', key);
+    var valueProp;
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], an = at.name, av = at.value;
+      if (an.indexOf('hint-placeholder') === 0) continue;
+      var ex = single(av);
+      if (/^on[a-z]+$/.test(an)) {
+        var fn = ex ? lookup(ex, scopes) : null;
+        if (typeof fn === 'function') (function (f) { el.addEventListener(evtName(node, an), function (ev) { f(ev); }); })(fn);
+        continue;
+      }
+      var val = ex ? lookup(ex, scopes) : (av.indexOf('{{') >= 0 ? interp(av, scopes) : av);
+      if (BOOL[an]) { if (val && val !== 'false') el.setAttribute(an, ''); continue; }
+      if (an === 'value' && (name === 'input' || name === 'textarea' || name === 'select')) { valueProp = val == null ? '' : String(val); if (name === 'input') el.setAttribute('value', valueProp); continue; }
+      if (val == null || val === false) continue;
+      el.setAttributeNS(at.namespaceURI || null, an, String(val));
+    }
+    kids(node, scopes, el, key);
+    if (valueProp != null) el.value = valueProp;
+    parent.appendChild(el);
+  }
+  function kids(node, scopes, parent, key) {
+    var c = node.firstChild, i = 0;
+    while (c) { build(c, scopes, parent, key + '.' + (i++)); c = c.nextSibling; }
+  }
+  window.DCLogic = function DCLogic(props) { this.props = props || {}; };
+  window.DCLogic.prototype.setState = function (patch) {
+    var p = typeof patch === 'function' ? patch(this.state) : patch;
+    this.state = Object.assign({}, this.state, p);
+    if (this.__schedule) this.__schedule();
+  };
+  window.mountDC = function (Component, root, tpl) {
+    var comp = new Component({}), queued = false;
+    function render() {
+      queued = false;
+      var act = document.activeElement, ak = act && act.getAttribute && act.getAttribute('data-k'), ss = null, se = null;
+      try { if (ak && act.selectionStart != null) { ss = act.selectionStart; se = act.selectionEnd; } } catch (e) {}
+      var scrolls = {};
+      root.querySelectorAll('[data-k]').forEach(function (n) { if (n.scrollTop) scrolls[n.getAttribute('data-k')] = n.scrollTop; });
+      var frag = document.createDocumentFragment();
+      kids(tpl.content, [comp.renderVals()], frag, 'r');
+      root.replaceChildren(frag);
+      Object.keys(scrolls).forEach(function (k) { var n = root.querySelector('[data-k="' + k + '"]'); if (n) n.scrollTop = scrolls[k]; });
+      if (ak) { var n = root.querySelector('[data-k="' + ak + '"]'); if (n) { n.focus({ preventScroll: true }); try { if (ss != null) n.setSelectionRange(ss, se); } catch (e) {} } }
+    }
+    comp.__schedule = function () { if (!queued) { queued = true; Promise.resolve().then(render); } };
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
+    render();
+    return comp;
+  };
+})();
+
+</script>
+<script>
+
+class Component extends DCLogic {
+  state = {
+    tab: 'home', overlay: '', rq: '', onSite: 'visible', verified: false, presMode: 'auto', checks: 0, verifiedAt: '', verifiedHow: 'manual', sceau: 0, souvenir: '', circleAsked: false,
+    inesState: 'pending', invites: [], done: { d1: true }, carnet: 'cercle', hasRef: true, pres: 'cercle', photo: '',
+    going: { b1: true }, toast: '',
+    q: '', circle: ['camille', 'theo', 'hugo', 'lea'], requested: {}, incomingReq: ['sofia'], entTab: 'cercle', follow: { vl: true, bt: true }, salon: '', draft: '', sent: { hist: [], dim: [] }, tray: '', mention: '', rideBal: '', rideFrom: 'Paris 15e', rideTime: '19:30', rideSeats: 2, extraRides: {}, sortieGo: {}, joined: {}
+  };
+
+  checkTimes = ['20:40', '21:40', '22:40', '23:40', '00:40'];
+
+  directory = {
+    camille: '4 bals en commun', theo: '3 bals en commun', hugo: '2 bals en commun', lea: '2 bals en commun',
+    ines: 'Sceau · Bal de l’Avent', marc: '2 bals en commun', sofia: 'Membre depuis octobre', julien: 'Membre depuis novembre',
+    claire: 'Organisatrice · Valse & Lumières', camilleb: 'Membre depuis septembre'
+  };
+
+  people = {
+    camille: { name: 'Camille R.', i: 'CR', c: '#6B3FA0' },
+    hugo: { name: 'Hugo L.', i: 'HL', c: '#9A4A00' },
+    theo: { name: 'Théo M.', i: 'TM', c: '#1E6B45' },
+    lea: { name: 'Léa B.', i: 'LB', c: '#2B3FD6' },
+    ines: { name: 'Inès K.', i: 'IK', c: '#A0306B' },
+    marc: { name: 'Marc A.', i: 'MA', c: '#5B6070' },
+    sofia: { name: 'Sofia G.', i: 'SG', c: '#7A4E14' },
+    julien: { name: 'Julien P.', i: 'JP', c: '#1D2BA3' },
+    claire: { name: 'Claire D.', i: 'CD', c: '#8C1D18' },
+    camilleb: { name: 'Camille B.', i: 'CB', c: '#3D5A80' }
+  };
+
+  salonsData = {
+    hist: { name: 'Les Historiques', members: 18, unread: 2, messages: [
+      { who: 'camille', time: '14:02', text: 'Quelqu’un loue une robe à crinoline avant le Bal Empire d’hiver ?', mention: 'b3' },
+      { who: 'hugo', time: '15:05', type: 'sortie', bal: 'b3', id: 'so1', base: 5 },
+      { who: 'lea', time: '15:20', type: 'ride', ride: 'r3', bal: 'b3', text: 'Il me reste de la place :' }
+    ] },
+    dim: { name: 'Valse du dimanche', members: 9, unread: 0, messages: [
+      { who: 'sofia', time: 'hier', text: 'Qui serait partant pour réviser la valse à gauche dimanche ?' },
+      { who: 'julien', time: 'hier', text: 'Moi ! Salle habituelle, 15 h ?' }
+    ] }
+  };
+
+  playlist = [
+    { id: 't1', time: '20:45', title: 'Le Beau Danube bleu', by: 'J. Strauss II', dance: 'Valse viennoise' },
+    { id: 't2', time: '21:00', title: 'Roses du Sud', by: 'J. Strauss II', dance: 'Valse viennoise' },
+    { id: 't3', time: '21:15', title: 'Valse n° 2', by: 'D. Chostakovitch', dance: 'Valse lente' },
+    { id: 't4', time: '21:30', title: 'Valse des fleurs', by: 'P. I. Tchaïkovski', dance: 'Valse' },
+    { id: 't5', time: '21:45', title: 'Valse de l’Empereur', by: 'J. Strauss II', dance: 'Valse viennoise' },
+    { id: 't6', time: '22:00', title: 'Sang viennois', by: 'J. Strauss II', dance: 'Valse viennoise' }
+  ];
+
+  rideList = { r3: { who: 'Léa B.', fromPlace: 'Paris 11e', time: '19:15', seatsN: 3 } };
+
+  orgs = [
+    { id: 'vl', name: 'Valse & Lumières', city: 'Paris' },
+    { id: 'bt', name: 'Bal des Tilleuls', city: 'Versailles' },
+    { id: 'cr', name: 'Compagnie Révérence', city: 'Paris' },
+    { id: 'cs', name: 'Cercle Strauss', city: 'Lyon' }
+  ];
+
+  cal = [
+    { id: 'b1', day: 'VEN.', num: '11', mon: 'déc.', name: 'Bal de la Saint-Nicolas', city: 'Versailles', from: '35 €' },
+    { id: 'b2', day: 'SAM.', num: '12', mon: 'déc.', name: 'Soirée valse du Marais', city: 'Paris 4e', from: '20 €' },
+    { id: 'b3', day: 'SAM.', num: '19', mon: 'déc.', name: 'Bal Empire d’hiver', city: 'Paris 6e', from: '55 €' },
+    { id: 'b6', day: 'SAM.', num: '16', mon: 'janv.', name: 'Nuit de la valse', city: 'Lyon', from: '45 €' }
+  ];
+
+  flash(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  componentWillUnmount() { clearTimeout(this._t); }
+
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), flash = (m) => this.flash(m), P = this.people;
+    const ok = ['#E3F3EA', '#1E6B45'], wait = ['#FFF6DE', '#6E4F00'];
+    const track = (id) => this.playlist.find((t) => t.id === id);
+    const base = [{ id: 'd1', k: 'camille', t: '' }, { id: 'd2', k: 'hugo', t: 't3' }, { id: 'd3', k: 'theo', t: 't4' }];
+    if (s.inesState === 'accepted') base.push({ id: 'd4', k: 'ines', t: '' });
+    s.invites.forEach((k) => base.push({ id: 'p' + k, k, t: '', pending: true }));
+    const evening = base.map((d) => {
+      const tr = d.t ? track(d.t) : null, done = !!s.done[d.id], pending = !!d.pending;
+      return Object.assign({}, P[d.k], {
+        hasTrack: !!tr, noTrack: !tr, trackText: tr ? tr.title + (tr.time ? ' · vers ' + tr.time : '') : '',
+        pending, canCheck: !pending, pressed: done ? 'true' : 'false', fade: done ? '0.55' : '1',
+        label: done ? 'Dansée' : 'Fait', bg: done ? '#E3F3EA' : '#FFFFFF', fg: done ? '#1E6B45' : '#15171F', bd: done ? '#BFE3CE' : '#D9D7E3',
+        boxBg: done ? '#1E6B45' : '#FFFFFF', boxBd: done ? '#1E6B45' : '#B9BCC8',
+        toggle: () => { set({ done: Object.assign({}, s.done, { [d.id]: !done }) }); flash(done ? 'Valse décochée' : 'Valse avec ' + P[d.k].name + ' dansée : elle rejoint tes souvenirs'); },
+        status: pending ? 'En attente' : done ? 'Dansée' : 'Promise', isDone: done, trackId: d.t
+      });
+    });
+    const accepted = evening.filter((d) => !d.pending), nDone = accepted.filter((d) => d.isDone).length;
+    const doneText = nDone + ' valse' + (nDone > 1 ? 's' : '') + ' dansée' + (nDone > 1 ? 's' : '') + ' sur ' + accepted.length + ' promise' + (accepted.length > 1 ? 's' : '');
+    const playlist = this.playlist.map((t, i) => {
+      const d = accepted.find((x) => x.trackId === t.id);
+      return Object.assign({}, t, {
+        num: String(i + 1), when: t.time ? ' · vers ' + t.time : '',
+        hasPartner: !!d, partner: d ? (d.isDone ? 'dansée avec ' : 'avec ') + d.name.split(' ')[0] : '',
+        pBg: d && d.isDone ? '#1E6B45' : '#2B3FD6', pFg: '#FFFFFF'
+      });
+    });
+    const danceRows = evening.map((d) => Object.assign({}, d, { what: d.hasTrack ? d.trackText : 'Une valse', sBg: d.status === 'En attente' ? wait[0] : d.status === 'Dansée' ? ok[0] : '#F1F2FD', sFg: d.status === 'En attente' ? wait[1] : d.status === 'Dansée' ? ok[1] : '#1D2BA3' }));
+    const carnetNames = { ferme: 'Carnet fermé', cercle: 'Cercle et sceaux', tous: 'Ouvert à tous' };
+    const order = ['ferme', 'cercle', 'tous'];
+    const pending = s.invites.length;
+    const nz = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const rqn = nz(s.rq.trim());
+    const present = [['camille', 'Ton cercle'], ['hugo', 'Ton cercle'], ['theo', 'Ton cercle'], ['lea', 'Ton cercle'], ['ines', 'Sceau'],
+      ['marc', 'Participant·e'], ['sofia', 'Participant·e'], ['camilleb', 'Participant·e'], ['julien', 'Participant·e'], ['claire', 'Organisatrice']];
+    const hiddenOthers = 2, nTotal = present.length + hiddenOthers + 1;
+    const closedCarnet = { julien: true, claire: true }, promised = { camille: true, hugo: true, theo: true };
+    const rowOf = (d) => {
+      const k = d[0], prom = promised[k] || (k === 'ines' && s.inesState === 'accepted'), pend = s.invites.indexOf(k) >= 0;
+      const invitesMe = k === 'ines' && s.inesState === 'pending', closed = !!closedCarnet[k], off = prom || pend || closed || invitesMe;
+      const label = prom ? 'Réservée' : pend ? 'En attente' : invitesMe ? 'T’invite' : closed ? 'Carnet fermé' : 'Inviter';
+      return Object.assign({}, P[k], {
+        tag: d[1], off, label, fg: off ? '#8A8E9C' : '#2B3FD6', bd: off ? '#E7E5EE' : '#2B3FD6', bg: off ? '#F6F5F2' : '#FFFFFF',
+        pick: () => { if (off) return; if (pending >= 10) return flash('Limite de 10 invitations en attente'); set({ invites: s.invites.concat([k]) }); flash('Invitation envoyée à ' + P[k].name); }
+      });
+    };
+    const match = (d) => !rqn || nz(P[d[0]].name).indexOf(rqn) >= 0;
+    const isNear = (d) => d[1] === 'Ton cercle' || d[1] === 'Sceau';
+    const nearRows = present.filter((d) => isNear(d) && match(d)).map(rowOf);
+    const otherRows = present.filter((d) => !isNear(d) && match(d)).map(rowOf);
+    const tc = (t) => (s.tab === t && !s.overlay ? '#2B3FD6' : '#5B6070');
+    const goTab = (t) => () => set({ tab: t, overlay: '' });
+    const sd = s.salon ? this.salonsData[s.salon] : null;
+    const balById = (id) => this.cal.find((b) => b.id === id);
+    const salonGoing = { b1: 3, b2: 1, b3: 5, b6: 1 };
+    const rideById = (id) => this.rideList[id] || s.extraRides[id];
+    const short = (b) => b.day.toLowerCase() + ' ' + b.num + ' ' + b.mon;
+    const push = (m, extra) => set(Object.assign({ sent: Object.assign({}, s.sent, { [s.salon]: s.sent[s.salon].concat([Object.assign({ who: 'me', time: 'à l’instant' }, m)]) }), draft: '', tray: '', mention: '' }, extra || {}));
+    const sendMsg = () => { const t = s.draft.trim(); if (!t || !s.salon) return; push({ text: t, mention: s.mention }); };
+    const toggleGo = (id) => { const on = !!s.going[id]; set({ going: Object.assign({}, s.going, { [id]: !on }) }); flash(on ? 'Retiré de Mes bals' : 'Ajouté à Mes bals'); };
+    const msgs = sd ? sd.messages.concat(s.sent[s.salon]).map((m) => {
+      const mine = m.who === 'me', p = mine ? { name: 'Toi', i: 'AM', c: '#15171F' } : P[m.who];
+      const b = m.bal ? balById(m.bal) : null, mb = m.mention ? balById(m.mention) : null;
+      const o = { name: p.name, i: p.i, c: p.c, time: m.time, text: m.text || '', hasText: !!m.text, img: m.img || '', hasImg: !!m.img, mine, other: !mine,
+        align: mine ? 'flex-end' : 'flex-start', dir: mine ? 'row-reverse' : 'row', items: mine ? 'flex-end' : 'flex-start',
+        bBg: mine ? '#2B3FD6' : '#FFFFFF', bFg: mine ? '#FFFFFF' : '#15171F', bBd: mine ? '#2B3FD6' : '#E7E5EE', radius: mine ? '14px 4px 14px 14px' : '4px 14px 14px 14px',
+        hasMention: !!mb, mName: mb ? mb.name : '', mDate: mb ? short(mb) : '', open: () => { set({ tab: 'cal', salon: '' }); flash('Ouverture du bal dans le calendrier (démo)'); },
+        isBal: m.type === 'bal', isRide: m.type === 'ride', isSortie: m.type === 'sortie' };
+      if (b) { const on = !!s.going[b.id]; Object.assign(o, { bDay: b.day, bNum: b.num, bName: b.name, bWhere: b.city, bFrom: b.from, bGoing: salonGoing[b.id] ? salonGoing[b.id] + ' membre' + (salonGoing[b.id] > 1 ? 's' : '') + ' du salon y vont' : 'Personne du salon pour l’instant', gBg: on ? '#2B3FD6' : '#FFFFFF', gFg: on ? '#FFFFFF' : '#2B3FD6', go: () => toggleGo(b.id) }); }
+      if (m.type === 'ride') { const rd = rideById(m.ride), on = !!s.joined[m.ride], left = rd.seatsN - (on ? 1 : 0); Object.assign(o, { rBal: b.name, rFrom: rd.fromPlace, rTime: rd.time, rLeft: left + ' place' + (left > 1 ? 's' : '') + ' libre' + (left > 1 ? 's' : ''), rLabel: mine ? 'Ton trajet' : on ? 'Place demandée' : 'Demander une place', rBg: on || mine ? '#FFFFFF' : '#2B3FD6', rFg: on || mine ? '#2B3FD6' : '#FFFFFF', rTake: () => { if (mine) return flash('C’est ton trajet'); set({ joined: Object.assign({}, s.joined, { [m.ride]: !on }) }); flash(on ? 'Demande annulée' : 'Demande envoyée à ' + rd.who); } }); }
+      if (m.type === 'sortie') { const on = !!s.sortieGo[m.id], n = (m.base || 0) + (on ? 1 : 0); Object.assign(o, { sDate: short(b), sBal: b.name, sCount: n + ' membre' + (n > 1 ? 's' : '') + ' du salon ' + (n > 1 ? 'viennent' : 'vient'), sLabel: on ? 'Je viens ✓' : 'Je viens', sBg: on ? '#15171F' : '#FFFFFF', sFg: on ? '#FFFFFF' : '#1D2BA3', sToggle: () => { const go = Object.assign({}, s.going); if (!on) go[b.id] = true; set({ sortieGo: Object.assign({}, s.sortieGo, { [m.id]: !on }), going: go }); flash(on ? 'Tu ne viens plus' : 'Noté ! Ajouté aussi à Mes bals'); } }); }
+      return o;
+    }) : [];
+    const tok = /#([^#]*)$/.exec(s.draft);
+    const suggestBals = tok ? this.cal.filter((b) => b.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().indexOf(tok[1].trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()) >= 0).slice(0, 3).map((b) => Object.assign({}, b, { pick: () => set({ draft: s.draft.replace(/#[^#]*$/, b.name + ' '), mention: b.id }) })) : [];
+    const pickBal = (b) => {
+      if (s.tray === 'bal') return push({ type: 'bal', bal: b.id });
+      if (s.tray === 'sortie') return push({ type: 'sortie', bal: b.id, id: 'so' + Date.now(), base: 0 });
+      if (s.tray === 'ride') set({ tray: 'rideForm', rideBal: b.id });
+    };
+    const trayBals = this.cal.map((b) => Object.assign({}, b, { pick: () => pickBal(b) }));
+    const publishRide = () => { const b = balById(s.rideBal); if (!b) return; const id = 'x' + Date.now(); push({ type: 'ride', ride: id, bal: b.id }, { extraRides: Object.assign({}, s.extraRides, { [id]: { who: 'Alex M.', fromPlace: s.rideFrom, time: s.rideTime, seatsN: s.rideSeats } }) }); flash('Covoiturage publié dans le salon et sur la page du bal'); };
+    const salonList = Object.keys(this.salonsData).map((k) => { const d = this.salonsData[k], last = d.messages[d.messages.length - 1]; return { name: d.name, last: P[last.who].name + ' : ' + last.text, unread: String(d.unread), hasUnread: d.unread > 0, open: () => set({ salon: k, draft: '' }) }; });
+    const norm = (x) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const qn = norm(s.q.trim());
+    const memberRow = (k) => {
+      const inC = s.circle.indexOf(k) >= 0, req = !!s.requested[k];
+      return Object.assign({}, P[k], {
+        ctx: (inC ? 'Cercle · ' : '') + this.directory[k],
+        label: inC ? 'Cercle' : req ? 'Envoyée' : 'Ajouter',
+        bg: inC || req ? '#FFFFFF' : '#2B3FD6', fg: inC ? '#1E6B45' : req ? '#5B6070' : '#FFFFFF', bd: inC ? '#BFE3CE' : req ? '#D9D7E3' : '#2B3FD6',
+        act: () => {
+          if (inC) return flash(P[k].name + ' est déjà dans ton cercle');
+          if (req) return flash('Demande en attente d’acceptation');
+          set({ requested: Object.assign({}, s.requested, { [k]: true }) }); flash('Demande envoyée à ' + P[k].name);
+        }
+      });
+    };
+    const results = qn ? Object.keys(this.directory).filter((k) => norm(P[k].name).indexOf(qn) >= 0).map(memberRow) : ['ines', 'marc'].map(memberRow);
+    const incomingRows = s.incomingReq.map((k) => Object.assign({}, P[k], {
+      accept: () => { set({ incomingReq: s.incomingReq.filter((x) => x !== k), circle: s.circle.concat([k]) }); flash(P[k].name + ' a rejoint ton cercle'); },
+      refuse: () => { set({ incomingReq: s.incomingReq.filter((x) => x !== k) }); flash('Demande refusée. Aucune relance possible.'); }
+    }));
+    const onFile = (key, msg) => (e) => { const f = e && e.target && e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { this.setState({ [key]: String(r.result) }); this.flash(msg); }; r.readAsDataURL(f); };
+
+    const T = this.checkTimes, nFail = s.checks, allFailed = nFail >= T.length;
+    const autoTitle = allFailed ? 'Présence non confirmée' : nFail === 0 ? 'Ta présence se vérifie toute seule' : 'Pas encore sur place à ' + T[nFail - 1];
+    const autoText = allFailed ? 'Aucune vérification n’a abouti avant la fin du bal (01:00). Ce bal ne comptera pas comme présence vérifiée.'
+      : nFail === 0 ? 'Première vérification à ' + T[0] + ', 10 min après le début, ou dès que tu ouvres l’app sur place. Sinon, nouvel essai toutes les heures jusqu’à la fin du bal.'
+      : nFail === T.length - 1 ? 'Dernier essai à ' + T[nFail] + ', avant la fin du bal, ou dès que tu ouvres l’app sur place.'
+      : 'Nouvel essai à ' + T[nFail] + ' ou dès que tu ouvres l’app sur place, puis toutes les heures jusqu’à la fin du bal.';
+    const openTime = ['20:36', '20:52', '21:52', '22:52', '23:52'][nFail] || '';
+    const checkRows = T.map((t, i) => {
+      const st = i < nFail ? 'miss' : i === nFail ? 'next' : 'later';
+      return { time: t, isOk: false, isMiss: st === 'miss', bg: st === 'next' ? '#FFFFFF' : 'transparent', fg: st === 'next' ? '#1D2BA3' : st === 'miss' ? '#AEB6EE' : '#E3E7FF', bd: st === 'next' ? '#FFFFFF' : st === 'miss' ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.4)' };
+    });
+    const checkOpts = [
+      ['auto', 'Automatique', 'Par défaut. 10 min après le début du bal, puis toutes les heures jusqu’à la fin si tu n’es pas encore là, et dès que tu ouvres l’app pendant le bal. S’arrête dès que ta présence est vérifiée.'],
+      ['manual', 'Moi-même, sur place', 'Rien en arrière-plan : tu appuies sur « J’y suis » une fois au bal.']
+    ].map((d) => { const on = s.presMode === d[0]; return { label: d[1], sub: d[2], pressed: on ? 'true' : 'false', bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#15171F', bd: on ? '#2B3FD6' : '#D9D7E3', sfg: on ? '#E3E7FF' : '#5B6070',
+      pick: () => { if (on) return; set({ presMode: d[0] }); flash(d[0] === 'auto' ? 'Vérification automatique activée' : 'Vérification manuelle : appuie sur « J’y suis » une fois au bal'); } }; });
+
+    return {
+      showTabs: !s.overlay,
+      homeBefore: s.tab === 'home' && !s.verified, homeAtBal: s.tab === 'home' && s.verified,
+      tabCal: s.tab === 'cal', tabMes: s.tab === 'mes', tabProfil: s.tab === 'profil', tabEnt: s.tab === 'ent',
+      entTabs: [['cercle', 'Cercle'], ['salons', 'Salons'], ['orgs', 'Suivies']].map((d) => { const on = s.entTab === d[0]; return { label: d[1], pick: () => set({ entTab: d[0] }), bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#15171F' : '#5B6070', hasBadge: d[0] === 'cercle' && s.incomingReq.length > 0, badge: String(s.incomingReq.length) }; }),
+      eCercle: s.entTab === 'cercle', eSalonsList: s.entTab === 'salons' && !s.salon, eSalonOpen: s.entTab === 'salons' && !!s.salon, eOrgs: s.entTab === 'orgs',
+      salonList, salon: sd || { name: '', members: 0 }, msgs, draft: s.draft, sendMsg, closeSalon: () => set({ salon: '', tray: '' }),
+      toggleTray: () => set({ tray: s.tray ? '' : 'menu' }), trayBtnBg: s.tray ? '#15171F' : '#F1F2FD', trayBtnFg: s.tray ? '#FFFFFF' : '#2B3FD6',
+      trayMenu: s.tray === 'menu', trayPick: s.tray === 'bal' || s.tray === 'ride' || s.tray === 'sortie', trayRideForm: s.tray === 'rideForm',
+      trayBal: () => set({ tray: 'bal' }), trayRide: () => set({ tray: 'ride' }), traySortie: () => set({ tray: 'sortie' }),
+      trayTitle: s.tray === 'bal' ? 'Quel bal partager ?' : s.tray === 'ride' ? 'Covoiturage pour quel bal ?' : 'Sortie du salon : quel bal ?',
+      trayBals, suggestBals, hasSuggest: suggestBals.length > 0, publishRide,
+      rideBalName: s.rideBal ? balById(s.rideBal).name : '', rideFrom: s.rideFrom, rideTime: s.rideTime,
+      onRideFrom: (e) => set({ rideFrom: e && e.target ? e.target.value : '' }), onRideTime: (e) => set({ rideTime: e && e.target ? e.target.value : '' }),
+      seatOpts: [1, 2, 3, 4].map((n) => { const on = s.rideSeats === n; return { label: String(n), pick: () => set({ rideSeats: n }), bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#15171F', bd: on ? '#2B3FD6' : '#D9D7E3' }; }),
+      onDraft: (e) => set({ draft: e && e.target ? e.target.value : '' }),
+      onDraftKey: (e) => { if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); sendMsg(); } },
+      onSalonPhoto: (e) => { const f = e && e.target && e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const cur = this.state; if (!cur.salon) return; this.setState({ sent: Object.assign({}, cur.sent, { [cur.salon]: cur.sent[cur.salon].concat([{ who: 'me', time: 'à l’instant', img: String(r.result) }]) }) }); }; r.readAsDataURL(f); },
+      orgRows: this.orgs.map((o) => { const on = !!s.follow[o.id]; return Object.assign({}, o, { label: on ? 'Suivie' : 'Suivre', bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2B3FD6', follow: () => { set({ follow: Object.assign({}, s.follow, { [o.id]: !on }) }); flash(on ? 'Tu ne suis plus ' + o.name : 'Tu suis ' + o.name); } }); }),
+      createSalon: () => flash('Créer un salon (démo)'),
+      hasBadge: s.incomingReq.length > 0, badge: String(s.incomingReq.length),
+      vSceau: s.overlay === 'sceau', vAide: s.overlay === 'aide', vReserve: s.overlay === 'reserve',
+      tc: { home: tc('home'), cal: tc('cal'), mes: tc('mes'), ent: tc('ent'), profil: tc('profil') },
+      goHome: goTab('home'), goCal: goTab('cal'), goMes: goTab('mes'), goEnt: goTab('ent'), goProfil: goTab('profil'),
+      verify: () => { set({ verified: true, verifiedAt: '21:12', verifiedHow: 'manual' }); flash('Présence vérifiée. Position non conservée.'); },
+      presAuto: s.presMode === 'auto', presManual: s.presMode === 'manual', autoTitle, autoText, checkRows, checkOpts,
+      demoCheck: s.presMode === 'auto' && !allFailed, nextCheck: T[nFail] || '', openTime,
+      simOk: () => { const t = T[nFail]; set({ verified: true, verifiedAt: t, verifiedHow: 'auto' }); flash('Notification : présence vérifiée au Bal de l’Avent à ' + t + '. Position non conservée.'); },
+      simOpen: () => { set({ verified: true, verifiedAt: openTime, verifiedHow: 'open' }); flash('Présence vérifiée à l’ouverture de l’app (' + openTime + '). Position non conservée.'); },
+      simMiss: () => { const n = nFail + 1; set({ checks: n }); flash(n < T.length ? 'Pas sur place à ' + T[n - 1] + ' : nouvel essai à ' + T[n] : 'Dernier essai sans résultat : présence non confirmée'); },
+      verifiedLabel: s.verifiedHow === 'auto' ? 'Présence vérifiée automatiquement à ' + s.verifiedAt : s.verifiedHow === 'open' ? 'Présence vérifiée à ' + s.verifiedAt + ', à l’ouverture de l’app' : 'Présence vérifiée à ' + (s.verifiedAt || '21:12'),
+      openSceau: () => set({ overlay: 'sceau', sceau: 0, souvenir: '', circleAsked: false }),
+      openAide: () => set({ overlay: 'aide' }),
+      openReserve: () => set({ overlay: 'reserve', rq: '' }),
+      closeOverlay: () => set({ overlay: '' }),
+      dances: danceRows, evening, doneText, playlist,
+      incoming: s.inesState === 'pending',
+      acceptInes: () => { set({ inesState: 'accepted' }); flash('Valse réservée avec Inès'); },
+      declineInes: () => { set({ inesState: 'declined' }); flash('Inès verra : « Mon carnet est complet pour ce bal »'); },
+      carnetLabel: carnetNames[s.carnet] + ' · changer',
+      cycleCarnet: () => { const n = order[(order.indexOf(s.carnet) + 1) % 3]; set({ carnet: n }); flash('Ce soir : ' + carnetNames[n].toLowerCase()); },
+      cal: this.cal.map((b) => { const on = !!s.going[b.id]; return Object.assign({}, b, { bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2B3FD6', go: () => { set({ going: Object.assign({}, s.going, { [b.id]: !on }) }); flash(on ? 'Retiré de Mes bals' : 'Ajouté à Mes bals'); } }); }),
+      seals: (s.sceau === 2 ? [{ name: 'Inès K.', bal: 'Bal de l’Avent', date: '8 déc.' }] : []).concat([{ name: 'Hugo L.', bal: 'Bal Empire', date: '21 nov.' }, { name: 'Camille R.', bal: 'Bal d’automne', date: '17 oct.' }]),
+      sc0: s.sceau === 0, scQr: s.sceau === 'qr', sc1: s.sceau === 1, sc2: s.sceau === 2,
+      detect: () => set({ sceau: 1 }), showQr: () => set({ sceau: 'qr' }),
+      seal: () => { set({ sceau: 2 }); flash('Sceau ajouté à vos deux carnets'); },
+      souvenir: s.souvenir, hasSouvenir: !!s.souvenir, noSouvenir: !s.souvenir,
+      onSouvenir: onFile('souvenir', 'Photo souvenir ajoutée au sceau'),
+      circleLabel: s.circleAsked ? 'Demande de cercle envoyée' : 'Ajouter Inès à mon cercle',
+      askCircle: () => { if (!s.circleAsked) { set({ circleAsked: true }); flash('Inès doit accepter ta demande'); } },
+      hasRef: s.hasRef, noRef: !s.hasRef,
+      callRef: () => flash('Appel du référent (démo) · il reçoit aussi une notification'),
+      toggleRef: () => set({ hasRef: !s.hasRef }),
+      refDemoLabel: s.hasRef ? 'voir un bal sans référent' : 'voir un bal avec référent',
+      meText: s.onSite === 'hidden' ? 'Tu es invisible : tu n’apparais à personne ce soir.' : 'Tu apparais dans cette liste.', meBtn: s.onSite === 'hidden' ? 'Apparaître' : 'Me rendre invisible', meBg: s.onSite === 'hidden' ? '#FFF6DE' : '#F1F2FD',
+      toggleOnSite: () => { const h = s.onSite !== 'hidden'; set({ onSite: h ? 'hidden' : 'visible' }); flash(h ? 'Tu es invisible ce soir : tu n’apparais à personne' : 'Tu apparais dans la liste des participants'); },
+      onSiteOpts: [['visible', 'Visible des participants présents', 'Par défaut. Les participants présents te voient dans la liste du bal et peuvent t’inviter si ton carnet leur est ouvert.'], ['hidden', 'Invisible', 'Tu n’apparais à personne, même à ton cercle, mais tu vois les autres et tu restes compté·e parmi les présents. Une invitation que tu envoies te fait connaître de la personne invitée.']].map((d) => { const on = s.onSite === d[0]; return { label: d[1], sub: d[2], pressed: on ? 'true' : 'false', bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#15171F', bd: on ? '#2B3FD6' : '#D9D7E3', sfg: on ? '#E3E7FF' : '#5B6070', pick: () => { if (on) return; set({ onSite: d[0] }); flash(d[0] === 'hidden' ? 'Sur place, tu n’apparais à personne' : 'Sur place, les participants présents te voient'); } }; }),
+      nearRows, otherRows, hasNear: nearRows.length > 0, hasOthers: otherRows.length > 0, noMatch: !nearRows.length && !otherRows.length,
+      nPresent: String(nTotal), presentText: nTotal + ' participants présents ce soir, toi compris. Ceux qui ont choisi d’être invisibles n’apparaissent pas dans la liste.', rq: s.rq, onRq: (e) => set({ rq: e && e.target ? e.target.value : '' }),
+      pendingText: pending + ' invitation' + (pending > 1 ? 's' : '') + ' en attente sur 10.',
+      presOpts: [['tous', 'Tout le monde'], ['cercle', 'Mon cercle'], ['personne', 'Personne']].map((d) => { const on = s.pres === d[0]; return { label: d[1], pick: () => set({ pres: d[0] }), bg: on ? '#2B3FD6' : '#FFFFFF', fg: on ? '#FFFFFF' : '#15171F', bd: on ? '#2B3FD6' : '#D9D7E3' }; }),
+      photo: s.photo, hasPhoto: !!s.photo, noPhoto: !s.photo,
+      onPhoto: onFile('photo', 'Photo de profil mise à jour'),
+      q: s.q, onSearch: (e) => set({ q: e && e.target ? e.target.value : '' }),
+      results, noResults: !!qn && results.length === 0, resultsTitle: qn ? 'Résultats' : 'Suggestions : sceau ou bals en commun',
+      incomingRows, hasIncoming: incomingRows.length > 0, circleCount: s.circle.length,
+      toast: s.toast, hasToast: !!s.toast
+    };
+  }
+}
+
+window.__comp = mountDC(Component, document.getElementById("root"), document.getElementById("tpl"));
+</script>
+</body>
+</html>

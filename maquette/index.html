@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ballroom — maquettes</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F5F2;color:#15171F;font-family:Inter,system-ui,sans-serif}
+main{max-width:880px;margin:0 auto;padding:48px 24px 64px}
+h1{margin:0 0 8px;font:400 52px/1.05 'Instrument Serif',Georgia,serif}
+.lead{margin:0 0 28px;color:#5B6070;font-size:16px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px}
+.card{border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.a{background:#FFFFFF;border:1px solid #E7E5EE}
+.b{background:#000000;color:#FFFFFF}
+.card h2{margin:0;font:400 28px/1.1 'Instrument Serif',Georgia,serif}
+.card p{margin:0;font-size:14px;line-height:1.45}
+.a p{color:#5B6070}.b p{color:#9C9CA3}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a{height:44px;padding:0 18px;border-radius:22px;display:flex;align-items:center;font-weight:600;font-size:14px;text-decoration:none}
+.a .links a{background:#2B3FD6;color:#FFFFFF}
+.b .links a{background:#7A1F34;color:#FFFFFF}
+.notes{margin-top:28px;font-size:14px;line-height:1.55;color:#5B6070}
+.notes li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ballroom — maquettes</h1>
+<p class="lead">Prototypes cliquables du site et de l’application, mis à jour le 8 décembre 2026. Deux directions artistiques à comparer : même contenu, mêmes parcours.</p>
+<div class="grid">
+  <section class="card a">
+    <h2>Piste A — claire</h2>
+    <p>Encre et bleu Danube, fond crème.</p>
+    <div class="links"><a href="site.html">Le site</a><a href="app.html">L’application, le soir du bal</a></div>
+  </section>
+  <section class="card b">
+    <h2>Piste B — sombre</h2>
+    <p>Fond noir façon mode sombre de l’iPhone, bordeaux et blanc.</p>
+    <div class="links"><a href="site-sombre.html">Le site</a><a href="app-sombre.html">L’application, le soir du bal</a></div>
+  </section>
+</div>
+<ul class="notes">
+  <li>Les données sont fictives et rien n’est enregistré : recharger une page remet la démo à zéro.</li>
+  <li>Sur le site, le bouton « Démo : Membre / Visiteur » en haut permet de voir les deux situations.</li>
+  <li>Dans l’application, l’accueil montre le soir d’un bal. Les encadrés « Démo » simulent la vérification de présence ; « Téléphone sur place » ouvre l’accueil du soir (carnet de bal, playlist, participants présents, sceau, bouton Aide).</li>
+  <li>Les polices viennent de Google Fonts : sans connexion internet, une police de remplacement s’affiche.</li>
+</ul>
+</main>
+</body>
+</html>
